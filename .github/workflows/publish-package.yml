@@ -1,0 +1,81 @@
+name: Publish Common API Package
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v5
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Read version from update.json
+        id: version
+        run: |
+          VERSION=$(jq -r '.version' update.json)
+          echo "Publishing version: $VERSION"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Extract version changelog for package description
+        id: changelog
+        run: |
+          python3 - << 'EOF'
+          import os, re
+
+          version = "${{ steps.version.outputs.version }}"
+          desc = ""
+          if version and os.path.exists("CHANGELOG.md"):
+              with open("CHANGELOG.md", "r", encoding="utf-8") as f:
+                  content = f.read()
+              pattern = r'^##\s+\[?v?([0-9]+\.[0-9]+\.[0-9]+(?:\.[0-9]+)*(?:-[0-9A-Za-z.-]+)?)\]?(?:\s+-\s+[^\n]+)?'
+              matches = list(re.finditer(pattern, content, flags=re.MULTILINE))
+              for i, m in enumerate(matches):
+                  if m.group(1) == version:
+                      start = m.end()
+                      end = matches[i + 1].start() if i + 1 < len(matches) else len(content)
+                      desc = content[start:end].strip()
+                      # Strip angle brackets so GitHub Packages POM parser doesn't drop the summary
+                      desc = desc.replace("<", "").replace(">", "")
+                      break
+
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              out.write("description<<EOF_DESC\n")
+              out.write(desc + "\n")
+              out.write("EOF_DESC\n")
+          EOF
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Make Gradle wrapper executable
+        run: chmod +x ./gradlew
+
+      - name: Publish to GitHub Packages
+        env:
+          GITHUB_ACTOR: ${{ github.actor }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PACKAGE_DESCRIPTION: ${{ steps.changelog.outputs.description }}
+        run: |
+          set +e
+          OUTPUT=$(./gradlew publish 2>&1)
+          STATUS=$?
+          echo "$OUTPUT"
+          if [ $STATUS -ne 0 ]; then
+            if echo "$OUTPUT" | grep -Eqi "409|Conflict|already exists"; then
+              echo "Package version ${{ steps.version.outputs.version }} already exists in GitHub Packages. Skipping."
+              exit 0
+            fi
+            exit $STATUS
+          fi
