@@ -1,5 +1,5 @@
 <p align="center">
-  <h1 align="center">Create Shared</h1>
+  <a name="create-shared-banner"><img src="https://raw.githubusercontent.com/reveltechnologies/Create-Shared/common-api/docs/images/create_shared_banner.png" alt="Create Shared" width="460" /></a>
 </p>
 
 <p align="center">
@@ -7,10 +7,10 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/reveltechnologies/Create-Shared/wiki"><img src="https://img.shields.io/badge/Docs-Wiki-FFE117?labelColor=252426" alt="Documentation Wiki" /></a>
-  <a href="https://github.com/reveltechnologies/Create-Shared/issues"><img src="https://img.shields.io/github/issues/reveltechnologies/Create-Shared?label=Issues&color=FFE117&labelColor=252426" alt="GitHub Issues" /></a>
-  <a href="https://discord.gg/WE4vFTRwcV"><img src="https://img.shields.io/discord/1496883883243733156?label=Discord&color=FFE117&labelColor=252426&logo=discord&logoColor=FFE117" alt="Discord" /></a>
-  <a href="https://github.com/reveltechnologies/Create-Shared/blob/common-api/LICENSE"><img src="https://img.shields.io/badge/License-LGPL--3.0--only-FFE117?labelColor=252426" alt="License: LGPL-3.0-only" /></a>
+  <a href="https://github.com/reveltechnologies/Create-Shared/wiki"><img src="https://img.shields.io/badge/Docs-Wiki-4E95CE?labelColor=25282E" alt="Documentation Wiki" /></a>
+  <a href="https://github.com/reveltechnologies/Create-Shared/issues"><img src="https://img.shields.io/github/issues/reveltechnologies/Create-Shared?label=Issues&color=E8B949&labelColor=25282E" alt="GitHub Issues" /></a>
+  <a href="https://discord.gg/WE4vFTRwcV"><img src="https://img.shields.io/discord/1496883883243733156?label=Discord&color=4E95CE&labelColor=25282E&logo=discord&logoColor=4E95CE" alt="Discord" /></a>
+  <a href="https://github.com/reveltechnologies/Create-Shared/blob/common-api/LICENSE"><img src="https://img.shields.io/badge/License-LGPL--3.0--only-E8B949?labelColor=25282E" alt="License: LGPL-3.0-only" /></a>
 </p>
 
 ## Overview
