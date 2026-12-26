@@ -1,32 +1,50 @@
-# Create Shared
+<p align="center">
+  <h1 align="center">Create Shared</h1>
+</p>
 
-**Create Shared** is a cross-loader, cross-version **Create** addon library built on **[Revel Lib](https://github.com/reveltechnologies/Revel-Lib)**.
+<p align="center">
+  <strong>A cross-loader library mod providing a unified Create addon API built on Revel Lib.</strong>
+</p>
 
-It provides a pure Java 17 `common-api` so Create addon authors can write their addon once and run it across supported Minecraft versions and mod loaders without loader- or Create-version-specific code.
+<p align="center">
+  <a href="https://github.com/reveltechnologies/Create-Shared/wiki"><img src="https://img.shields.io/badge/Docs-Wiki-FFE117?labelColor=252426" alt="Documentation Wiki" /></a>
+  <a href="https://github.com/reveltechnologies/Create-Shared/issues"><img src="https://img.shields.io/github/issues/reveltechnologies/Create-Shared?label=Issues&color=FFE117&labelColor=252426" alt="GitHub Issues" /></a>
+  <a href="https://discord.gg/WE4vFTRwcV"><img src="https://img.shields.io/discord/1496883883243733156?label=Discord&color=FFE117&labelColor=252426&logo=discord&logoColor=FFE117" alt="Discord" /></a>
+  <a href="https://github.com/reveltechnologies/Create-Shared/blob/common-api/LICENSE"><img src="https://img.shields.io/badge/License-LGPL--3.0--only-FFE117?labelColor=252426" alt="License: LGPL-3.0-only" /></a>
+</p>
 
-## Architecture
+## Overview
 
-- **`common-api` branch**: Pure Java 17 API (`net.yigitguven.create_shared:common-api`) depending only on `com.reveltechnologies.revel_lib:common-api`. Zero Minecraft, loader, or Create imports.
-- **Platform branches** (e.g., `1.21.1-neoforge`): Implement `CreateRegistryService`, `CreateWorldService`, Ponder plugin bridging, virtual datapack recipe generation, kinetic block/BE adapters, and Create integrations.
+**Create Shared** is a cross-loader, cross-version Minecraft library mod for **Create** addons built on **[Revel Lib](https://github.com/reveltechnologies/Revel-Lib)**. It lets addon authors share one unified codebase across **Forge**, **NeoForge**, and **Fabric** without repeating loader- or Create-version-specific work.
 
-## API Modules
+## For Players
 
-- **Core** (`net.yigitguven.create_shared.api`): `CreateSharedMod`, `CreateRegistryService`, `CreateWorldService`, `CreateIds`
-- **Kinetics** (`net.yigitguven.create_shared.api.kinetic`): Kinetic blocks, block entities, stress impact/capacity, rotation context, shaft/cogwheel render modes, network queries
-- **Recipes** (`net.yigitguven.create_shared.api.recipe`): All 15 Create recipe types (crushing, milling, mixing, compacting, pressing, cutting, splashing, haunting, deploying, sandpaper polishing, filling, emptying, item application, mechanical crafting, sequenced assembly)
-- **Interactions** (`net.yigitguven.create_shared.api.interaction`): Wrench behaviors & goggle tooltip builders
-- **Ponder** (`net.yigitguven.create_shared.api.ponder`): Declarative cross-version Ponder tag & storyboard builder
-- **Fan Processing** (`net.yigitguven.create_shared.api.fan`): Custom fan processing types & air current queries
-- **Processing & Heat** (`net.yigitguven.create_shared.api.processing`): Heat levels & boiler heat source registration
-- **Logistics** (`net.yigitguven.create_shared.api.logistics`): Display Link sources/targets & Mechanical Arm interaction points
-- **Contraptions** (`net.yigitguven.create_shared.api.contraption`): Movement & moving interaction behaviors
+Create Shared is a **library mod** and does not add standalone gameplay items or blocks on its own. If a mod you use requires Create Shared:
 
-## Building
+1. Download the release of **Create Shared** that matches your **Minecraft version** and **mod loader** (Forge, NeoForge, or Fabric).
+2. Make sure matching versions of **Create** and **[Revel Lib](https://github.com/reveltechnologies/Revel-Lib)** are installed as well.
+3. Drop the `.jar` files into your `mods/` folder alongside the addon that depends on them.
 
-```bash
-./gradlew build publishToMavenLocal
-```
+## For Developers
+
+Create Shared lets you build a complete Create addon from start to finish in a single shared codebase:
+
+1. **Write Once in a Shared Project**: Depend on `net.yigitguven.create_shared:common-api` (which transitively brings in `com.reveltechnologies.revel_lib:common-api`) and keep your addon's core logic in one pure Java 17 project with zero Minecraft, loader, or Create imports.
+2. **Build Kinetics, Machines & Ponder Easily**: Register kinetic blocks and block entities, stress impact and capacity, shaft/cogwheel render modes, wrench behaviors, goggle tooltips, and declarative Ponder tags and storyboards.
+3. **Unified Create Recipes, Fan Processing & Logistics**: Define all 15 Create recipe types, custom Encased Fan processing types, boiler heat sources, Display Link sources/targets, Mechanical Arm interaction points, and contraption movement/interaction behaviors.
+4. **Ship Across Loaders & Versions**: Compile once and run across supported Minecraft versions and mod loaders while Create Shared's platform branches bridge the differences in Create underneath.
+
+Browse the [Create Shared Wiki](https://github.com/reveltechnologies/Create-Shared/wiki) for guides and API references, or check the [Revel Lib Wiki](https://github.com/reveltechnologies/Revel-Lib/wiki) for core cross-loader APIs.
+
+## Links
+
+- **Packages:** [GitHub Packages](https://github.com/reveltechnologies/Create-Shared/packages)
+- **Wiki (Docs):** [GitHub Wiki](https://github.com/reveltechnologies/Create-Shared/wiki)
+- **Source:** [GitHub Repository](https://github.com/reveltechnologies/Create-Shared)
+- **Issues:** [GitHub Issues](https://github.com/reveltechnologies/Create-Shared/issues)
+- **Discord:** [Join our Discord](https://discord.gg/WE4vFTRwcV)
+- **Revel Lib:** [reveltechnologies/Revel-Lib](https://github.com/reveltechnologies/Revel-Lib)
 
 ## License
 
-Licensed under the **GNU Lesser General Public License v3.0 (LGPL-3.0)**. See [LICENSE](LICENSE).
+Create Shared is licensed under the **GNU Lesser General Public License v3.0 (`LGPL-3.0-only`)**. See [LICENSE](https://github.com/reveltechnologies/Create-Shared/blob/common-api/LICENSE) for the full text.
