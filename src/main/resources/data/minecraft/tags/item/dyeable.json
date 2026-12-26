@@ -1,8 +1,0 @@
-{
-  "replace": false,
-  "values": [
-    "create:wrench",
-    "create:goggles",
-    "create_shared:hard_hat"
-  ]
-}
