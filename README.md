@@ -34,7 +34,7 @@ Create Shared lets you build a complete Create addon from start to finish in a s
 3. **Unified Create Recipes, Fan Processing & Logistics**: Define all 15 Create recipe types, custom Encased Fan processing types, boiler heat sources, Display Link sources/targets, Mechanical Arm interaction points, and contraption movement/interaction behaviors.
 4. **Ship Across Loaders & Versions**: Compile once and run across supported Minecraft versions and mod loaders while Create Shared's platform branches bridge the differences in Create underneath.
 
-Browse the [Create Shared Wiki](https://github.com/reveltechnologies/Create-Shared/wiki) for guides and API references, or check the [Revel Lib Wiki](https://github.com/reveltechnologies/Revel-Lib/wiki) for core cross-loader APIs.
+Browse the [Create Shared Wiki](https://github.com/reveltechnologies/Create-Shared/wiki) for guides and API references, start from the ready-to-build [Starter Mod Template](https://github.com/reveltechnologies/Create-Shared/tree/common-api/template), or check the [Revel Lib Wiki](https://github.com/reveltechnologies/Revel-Lib/wiki) for core cross-loader APIs.
 
 ## Links
 
