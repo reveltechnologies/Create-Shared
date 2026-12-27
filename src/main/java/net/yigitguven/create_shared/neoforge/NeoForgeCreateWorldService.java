@@ -64,8 +64,8 @@ public final class NeoForgeCreateWorldService implements CreateWorldService {
 
     @Override
     public HeatLevel getHeatLevel(WorldAccess world, BlockPos pos) {
-        if (world instanceof CreateSharedTypeConverters.LevelWorldBridge bridge) {
-            Level level = bridge.level();
+        Level level = CreateSharedTypeConverters.unwrapLevel(world);
+        if (level != null) {
             var mcPos = CreateSharedTypeConverters.toMcPos(pos);
             float heat = BoilerHeater.findHeat(level, mcPos, level.getBlockState(mcPos));
             if (heat >= 2.0f) return HeatLevel.SEETHING;
@@ -82,20 +82,14 @@ public final class NeoForgeCreateWorldService implements CreateWorldService {
 
     @Override
     public boolean isWearingGoggles(PlayerAccess player) {
-        if (player instanceof CreateSharedTypeConverters.SimplePlayerAccess spa) {
-            Player mcPlayer = spa.player();
-            return GogglesItem.isWearingGoggles(mcPlayer);
-        }
-        return false;
+        Player mcPlayer = CreateSharedTypeConverters.unwrapPlayer(player);
+        return mcPlayer != null && GogglesItem.isWearingGoggles(mcPlayer);
     }
 
     @Override
     public boolean isHoldingWrench(PlayerAccess player) {
-        if (player instanceof CreateSharedTypeConverters.SimplePlayerAccess spa) {
-            Player mcPlayer = spa.player();
-            return AllItems.WRENCH.isIn(mcPlayer.getMainHandItem()) || AllItems.WRENCH.isIn(mcPlayer.getOffhandItem());
-        }
-        return false;
+        Player mcPlayer = CreateSharedTypeConverters.unwrapPlayer(player);
+        return mcPlayer != null && (AllItems.WRENCH.isIn(mcPlayer.getMainHandItem()) || AllItems.WRENCH.isIn(mcPlayer.getOffhandItem()));
     }
 
     @Override
@@ -112,10 +106,10 @@ public final class NeoForgeCreateWorldService implements CreateWorldService {
 
     @Override
     public Optional<VaultAccess> getVault(WorldAccess world, BlockPos pos) {
-        if (!(world instanceof CreateSharedTypeConverters.LevelWorldBridge bridge)) {
+        Level level = CreateSharedTypeConverters.unwrapLevel(world);
+        if (level == null) {
             return Optional.empty();
         }
-        Level level = bridge.level();
         var mcPos = CreateSharedTypeConverters.toMcPos(pos);
         ResourceId blockId = CreateSharedTypeConverters.fromMcId(
                 BuiltInRegistries.BLOCK.getKey(level.getBlockState(mcPos).getBlock())
@@ -181,8 +175,9 @@ public final class NeoForgeCreateWorldService implements CreateWorldService {
     }
 
     private static Optional<KineticBlockEntity> getKineticBE(WorldAccess world, BlockPos pos) {
-        if (world instanceof CreateSharedTypeConverters.LevelWorldBridge bridge) {
-            var be = bridge.level().getBlockEntity(CreateSharedTypeConverters.toMcPos(pos));
+        Level level = CreateSharedTypeConverters.unwrapLevel(world);
+        if (level != null) {
+            var be = level.getBlockEntity(CreateSharedTypeConverters.toMcPos(pos));
             if (be instanceof KineticBlockEntity kbe) {
                 return Optional.of(kbe);
             }

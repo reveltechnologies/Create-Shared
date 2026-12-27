@@ -36,10 +36,12 @@ import net.yigitguven.create_shared.api.interaction.TooltipLine;
 import net.yigitguven.create_shared.api.interaction.TooltipStyle;
 import net.yigitguven.create_shared.api.kinetic.Axis;
 
+import java.lang.reflect.Field;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
 
 public final class CreateSharedTypeConverters {
@@ -224,12 +226,60 @@ public final class CreateSharedTypeConverters {
         return comp;
     }
 
+    private static final Map<Class<?>, Optional<Field>> LEVEL_FIELD_CACHE = new ConcurrentHashMap<>();
+    private static final Map<Class<?>, Optional<Field>> PLAYER_FIELD_CACHE = new ConcurrentHashMap<>();
+
     public static WorldAccess wrapLevel(Level level) {
         return new LevelWorldBridge(level);
     }
 
     public static PlayerAccess wrapPlayer(Player player) {
         return new SimplePlayerAccess(player);
+    }
+
+    public static Level unwrapLevel(WorldAccess world) {
+        if (world == null) {
+            return null;
+        }
+        if (world instanceof LevelWorldBridge bridge) {
+            return bridge.level();
+        }
+        return findFieldOfType(world, Level.class, LEVEL_FIELD_CACHE);
+    }
+
+    public static Player unwrapPlayer(PlayerAccess player) {
+        if (player == null) {
+            return null;
+        }
+        if (player instanceof SimplePlayerAccess spa) {
+            return spa.player();
+        }
+        return findFieldOfType(player, Player.class, PLAYER_FIELD_CACHE);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <T> T findFieldOfType(Object target, Class<T> fieldType, Map<Class<?>, Optional<Field>> cache) {
+        Optional<Field> opt = cache.computeIfAbsent(target.getClass(), cls -> {
+            Class<?> current = cls;
+            while (current != null && current != Object.class) {
+                for (Field f : current.getDeclaredFields()) {
+                    if (fieldType.isAssignableFrom(f.getType())) {
+                        f.setAccessible(true);
+                        return Optional.of(f);
+                    }
+                }
+                current = current.getSuperclass();
+            }
+            return Optional.empty();
+        });
+        if (opt.isEmpty()) {
+            return null;
+        }
+        try {
+            return (T) opt.get().get(target);
+        } catch (IllegalAccessException ignored) {
+            return null;
+        }
     }
 
     public static final class LevelWorldBridge implements WorldAccess {
