@@ -3,29 +3,10 @@ name: Release & Version Bump
 on:
   workflow_dispatch:
     inputs:
-      version:
-        description: 'Release version to finalize (e.g. 1.0.1.0)'
-        required: true
-        type: string
-      changelog:
-        description: 'Release changelog summary (supports markdown lines)'
-        required: true
-        type: string
-      sync_loader_branches:
-        description: 'Bump mod_version on loader branches to <version>.1 before building'
-        required: false
-        type: boolean
-        default: true
-      build_loader_jars:
-        description: 'Build all loader branches and attach JARs to the GitHub Release'
-        required: false
-        type: boolean
-        default: true
       next_version:
-        description: 'Optional next dev version to bump update.json to after releasing (leave blank to skip)'
-        required: false
+        description: 'Next version to bump common-api update.json to after releasing (e.g. 1.0.1.0)'
+        required: true
         type: string
-        default: ''
 
 permissions:
   contents: write
@@ -51,11 +32,9 @@ jobs:
           fetch-depth: 0
           fetch-tags: true
 
-      - name: Validate version and update update.json + CHANGELOG.md
+      - name: Read current version and changelog from update.json + CHANGELOG.md
         id: meta
         env:
-          INPUT_VERSION: ${{ inputs.version }}
-          INPUT_CHANGELOG: ${{ inputs.changelog }}
           REPO_URL: https://github.com/${{ github.repository }}
         run: |
           python3 - << 'EOF'
@@ -64,100 +43,74 @@ jobs:
           import os
           import re
 
-          raw = os.environ["INPUT_VERSION"].strip()
-          version = re.sub(r'^v', '', raw)
-          if not re.match(r'^[0-9]+(\.[0-9]+){2,}(-[0-9A-Za-z.-]+)?$', version):
-              raise SystemExit(f"Error: Invalid version format '{raw}'. Expected e.g. 1.0.1.0")
-
-          changelog_input = os.environ["INPUT_CHANGELOG"].strip()
-          if not changelog_input:
-              raise SystemExit("Error: changelog input cannot be empty.")
-
-          today = datetime.date.today().isoformat()
           repo_url = os.environ["REPO_URL"]
+          today = datetime.date.today().isoformat()
 
-          # 1. Update update.json
-          update_path = "update.json"
-          if os.path.exists(update_path):
-              with open(update_path, "r", encoding="utf-8") as f:
-                  data = json.load(f)
-          else:
-              data = {
-                  "homepage": repo_url,
-                  "version": version,
-                  "promos": {}
-              }
+          if not os.path.exists("update.json"):
+              raise SystemExit("Error: update.json not found on common-api.")
 
-          data["version"] = version
+          with open("update.json", "r", encoding="utf-8") as f:
+              data = json.load(f)
+
+          raw_version = str(data.get("version", "")).strip()
+          version = re.sub(r'^v', '', raw_version)
+          if not re.match(r'^[0-9]+(\.[0-9]+){2,}(-[0-9A-Za-z.-]+)?$', version):
+              raise SystemExit(f"Error: Invalid version in update.json: '{raw_version}'")
+
+          if not os.path.exists("CHANGELOG.md"):
+              raise SystemExit("Error: CHANGELOG.md not found on common-api.")
+
+          with open("CHANGELOG.md", "r", encoding="utf-8") as f:
+              content = f.read()
+
+          pattern = r'^##\s+\[?v?([0-9]+\.[0-9]+\.[0-9]+(?:\.[0-9]+)*(?:-[0-9A-Za-z.-]+)?)\]?(?:\s+-\s+[^\n]+)?'
+          matches = list(re.finditer(pattern, content, flags=re.MULTILINE))
+
+          changelog_body = None
+          prev_ver = None
+          changelog_modified = False
+
+          for i, m in enumerate(matches):
+              if m.group(1) == version:
+                  start = m.end()
+                  end = matches[i + 1].start() if i + 1 < len(matches) else len(content)
+                  changelog_body = content[start:end].strip()
+                  if i + 1 < len(matches):
+                      prev_ver = matches[i + 1].group(1)
+                  break
+
+          if changelog_body is None:
+              unreleased = re.search(r'^##\s+\[Unreleased\][^\n]*', content, flags=re.MULTILINE | re.IGNORECASE)
+              if unreleased:
+                  start = unreleased.end()
+                  next_match = next((m for m in matches if m.start() > unreleased.start()), None)
+                  end = next_match.start() if next_match else len(content)
+                  changelog_body = content[start:end].strip()
+                  prev_ver = next_match.group(1) if next_match else None
+                  new_header = f"## [{version}] - {today}"
+                  content = content[:unreleased.start()] + new_header + content[unreleased.end():]
+                  with open("CHANGELOG.md", "w", encoding="utf-8") as f:
+                      f.write(content.rstrip() + "\n")
+                  changelog_modified = True
+              else:
+                  raise SystemExit(
+                      f"Error: No '## [{version}]' or '## [Unreleased]' section found in CHANGELOG.md."
+                  )
+
+          if not changelog_body:
+              raise SystemExit(f"Error: Changelog section for version '{version}' is empty.")
+
+          # Ensure update.json promos point to the finalized version
           promos = data.setdefault("promos", {})
           for k in list(promos.keys()):
               if k.endswith("-latest") or k.endswith("-recommended"):
                   promos[k] = version
 
-          # Record changelog summary under each MC version key present in update.json
-          summary_line = " ".join(
-              line.lstrip("-* ").strip()
-              for line in changelog_input.splitlines()
-              if line.strip()
-          )
-          for k, v in list(data.items()):
-              if k not in ("homepage", "version", "promos") and isinstance(v, dict):
-                  v[version] = summary_line
-
-          with open(update_path, "w", encoding="utf-8") as f:
+          with open("update.json", "w", encoding="utf-8") as f:
               json.dump(data, f, indent=2)
               f.write("\n")
 
-          # 2. Update CHANGELOG.md
-          formatted_body = changelog_input
-          if not formatted_body.startswith("#"):
-              lines = [l.strip() for l in formatted_body.splitlines() if l.strip()]
-              formatted_body = "### Changed\n" + "\n".join(
-                  l if l.startswith(("-", "*")) else f"- {l}"
-                  for l in lines
-              )
-
-          section_header = f"## [{version}] - {today}"
-          new_section = f"{section_header}\n{formatted_body}"
-
-          changelog_path = "CHANGELOG.md"
-          if os.path.exists(changelog_path):
-              with open(changelog_path, "r", encoding="utf-8") as f:
-                  content = f.read()
-          else:
-              content = "# Changelog\n"
-
-          pattern = r'^##\s+\[?v?([0-9]+\.[0-9]+\.[0-9]+(?:\.[0-9]+)*(?:-[0-9A-Za-z.-]+)?)\]?(?:\s+-\s+[^\n]+)?'
-          matches = list(re.finditer(pattern, content, flags=re.MULTILINE))
-
-          replaced = False
-          for i, m in enumerate(matches):
-              if m.group(1) == version:
-                  start = m.start()
-                  end = matches[i + 1].start() if i + 1 < len(matches) else len(content)
-                  content = content[:start].rstrip() + "\n\n" + new_section + "\n\n" + content[end:].lstrip()
-                  replaced = True
-                  break
-
-          if not replaced:
-              if matches:
-                  insert_at = matches[0].start()
-                  content = content[:insert_at].rstrip() + "\n\n" + new_section + "\n\n" + content[insert_at:].lstrip()
-              else:
-                  content = content.rstrip() + "\n\n" + new_section + "\n"
-
-          with open(changelog_path, "w", encoding="utf-8") as f:
-              f.write(content.rstrip() + "\n")
-
-          # Build release notes file
-          matches_after = list(re.finditer(pattern, content, flags=re.MULTILINE))
-          prev_ver = None
-          for i, m in enumerate(matches_after):
-              if m.group(1) == version and i + 1 < len(matches_after):
-                  prev_ver = matches_after[i + 1].group(1)
-                  break
-
-          notes_parts = [formatted_body]
+          notes_parts = [changelog_body]
           if prev_ver:
               notes_parts.append(f"**Full Changelog**: {repo_url}/compare/v{prev_ver}...v{version}")
           notes_parts.append(
@@ -172,8 +125,7 @@ jobs:
           with open("/tmp/release_notes.md", "w", encoding="utf-8") as nf:
               nf.write("\n\n".join(notes_parts) + "\n")
 
-          # Sanitized single-line/plain summary for Maven POM description
-          pkg_desc = formatted_body.replace("<", "").replace(">", "")
+          pkg_desc = changelog_body.replace("<", "").replace(">", "")
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
               out.write(f"version={version}\n")
               out.write(f"release_tag=v{version}\n")
@@ -181,12 +133,11 @@ jobs:
               out.write(pkg_desc + "\n")
               out.write("EOF_DESC\n")
 
-          print(f"Finalized version {version} (tag v{version}) in update.json and CHANGELOG.md.")
+          print(f"Release version: {version} (tag v{version}, changelog updated: {changelog_modified})")
           EOF
 
-      - name: Commit finalized release metadata and tag
+      - name: Commit finalized metadata (if changed) and tag
         env:
-          VERSION: ${{ steps.meta.outputs.version }}
           RELEASE_TAG: ${{ steps.meta.outputs.release_tag }}
         run: |
           git config user.name "github-actions[bot]"
@@ -194,10 +145,10 @@ jobs:
 
           git add update.json CHANGELOG.md
           if [ -n "$(git status --porcelain update.json CHANGELOG.md)" ]; then
-            git commit -m "Release ${RELEASE_TAG} [skip ci]"
+            git commit -m "Finalize release ${RELEASE_TAG} [skip ci]"
             git push origin common-api
           else
-            echo "update.json and CHANGELOG.md already up to date."
+            echo "update.json and CHANGELOG.md already finalized."
           fi
 
           git tag -f "$RELEASE_TAG" HEAD
@@ -264,9 +215,9 @@ jobs:
           echo "Discovered loader branches: $BRANCHES"
           echo "branches=$BRANCHES" >> "$GITHUB_OUTPUT"
 
-  build-and-attach-loaders:
+  build-matching-loaders:
     needs: finalize-common-api
-    if: ${{ inputs.build_loader_jars && needs.finalize-common-api.outputs.branches != '[]' }}
+    if: ${{ needs.finalize-common-api.outputs.branches != '[]' }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -274,19 +225,18 @@ jobs:
         branch: ${{ fromJson(needs.finalize-common-api.outputs.branches) }}
 
     steps:
-      - name: Checkout ${{ matrix.branch }}
+      - name: Checkout ${{ matrix.branch }} (read-only)
         uses: actions/checkout@v6
         with:
           ref: ${{ matrix.branch }}
           fetch-depth: 0
           fetch-tags: true
 
-      - name: Sync loader mod_version (if enabled)
-        id: meta
+      - name: Check if branch version matches ${{ needs.finalize-common-api.outputs.version }}
+        id: check
         env:
           INPUT_BRANCH: ${{ matrix.branch }}
           RELEASE_VERSION: ${{ needs.finalize-common-api.outputs.version }}
-          SYNC_VERSION: ${{ inputs.sync_loader_branches }}
         run: |
           python3 - << 'EOF'
           import os
@@ -295,64 +245,38 @@ jobs:
           branch = os.environ["INPUT_BRANCH"].strip()
           safe_branch = branch.replace("/", "-")
           release_version = os.environ["RELEASE_VERSION"].strip()
-          sync_version = os.environ["SYNC_VERSION"].lower() == "true"
+          release_parts = release_version.split(".")
 
           props = {}
-          props_path = "gradle.properties"
-          if os.path.exists(props_path):
-              with open(props_path, "r", encoding="utf-8") as f:
-                  content = f.read()
-              for line in content.splitlines():
-                  s = line.strip()
-                  if not s or s.startswith("#") or "=" not in s:
-                      continue
-                  k, v = s.split("=", 1)
-                  props[k.strip()] = v.strip()
-          else:
-              content = ""
+          if os.path.exists("gradle.properties"):
+              with open("gradle.properties", "r", encoding="utf-8") as f:
+                  for line in f:
+                      s = line.strip()
+                      if not s or s.startswith("#") or "=" not in s:
+                          continue
+                      k, v = s.split("=", 1)
+                      props[k.strip()] = v.strip()
 
           mod_id = props.get("mod_id") or props.get("archives_base_name") or "create_shared"
-          current_ver = re.sub(r'^v', '', props.get("mod_version") or props.get("version") or release_version)
-          branch_version = current_ver
-          updated = False
+          raw_ver = props.get("mod_version") or props.get("version") or ""
+          branch_version = re.sub(r'^v', '', raw_ver)
+          branch_prefix = ".".join(branch_version.split(".")[:len(release_parts)])
+          matches = bool(branch_version) and branch_prefix == release_version
 
-          if sync_version and os.path.exists(props_path) and "mod_version" in props:
-              cur_prefix = ".".join(current_ver.split(".")[:4])
-              if cur_prefix != release_version:
-                  branch_version = f"{release_version}.1"
-                  content = re.sub(
-                      r'^mod_version\s*=.*$',
-                      f'mod_version={branch_version}',
-                      content,
-                      flags=re.MULTILINE
-                  )
-                  with open(props_path, "w", encoding="utf-8") as f:
-                      f.write(content)
-                  updated = True
-                  print(f"Updated mod_version on {branch}: {current_ver} -> {branch_version}")
-              else:
-                  print(f"mod_version on {branch} already matches {release_version} ({current_ver}).")
+          if matches:
+              print(f"MATCH: Branch {branch} ({branch_version}) matches release {release_version}. Will build and attach JARs.")
+          else:
+              print(f"SKIP: Branch {branch} ({branch_version or 'unknown'}) does not match release {release_version}. Leaving branch untouched.")
 
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              out.write(f"matches={'true' if matches else 'false'}\n")
               out.write(f"mod_id={mod_id}\n")
               out.write(f"branch_version={branch_version}\n")
               out.write(f"safe_branch={safe_branch}\n")
-              out.write(f"updated={'true' if updated else 'false'}\n")
           EOF
 
-      - name: Commit synced mod_version on ${{ matrix.branch }}
-        if: steps.meta.outputs.updated == 'true'
-        env:
-          BRANCH: ${{ matrix.branch }}
-          BRANCH_VERSION: ${{ steps.meta.outputs.branch_version }}
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add gradle.properties
-          git commit -m "Bump mod_version to ${BRANCH_VERSION} [skip ci]"
-          git push origin "HEAD:${BRANCH}"
-
       - name: Detect JDK version
+        if: steps.check.outputs.matches == 'true'
         id: jdk
         run: |
           if grep -Eq 'JavaLanguageVersion\.of\(21\)|VERSION_21|release\s*=\s*21' build.gradle; then
@@ -362,23 +286,27 @@ jobs:
           fi
 
       - name: Set up JDK ${{ steps.jdk.outputs.version }}
+        if: steps.check.outputs.matches == 'true'
         uses: actions/setup-java@v5
         with:
           java-version: ${{ steps.jdk.outputs.version }}
           distribution: 'temurin'
 
       - name: Set up Gradle
+        if: steps.check.outputs.matches == 'true'
         uses: gradle/actions/setup-gradle@v6
 
       - name: Make Gradle wrapper executable
+        if: steps.check.outputs.matches == 'true'
         run: chmod +x ./gradlew
 
       - name: Build ${{ matrix.branch }}
+        if: steps.check.outputs.matches == 'true'
         env:
           GITHUB_ACTOR: ${{ github.actor }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          MOD_ID: ${{ steps.meta.outputs.mod_id }}
-          BRANCH_VERSION: ${{ steps.meta.outputs.branch_version }}
+          MOD_ID: ${{ steps.check.outputs.mod_id }}
+          BRANCH_VERSION: ${{ steps.check.outputs.branch_version }}
         run: |
           ./gradlew build
 
@@ -404,13 +332,14 @@ jobs:
 
           ls -la build/libs/
 
-      - name: Prepare and attach release assets
+      - name: Attach release assets for ${{ matrix.branch }}
+        if: steps.check.outputs.matches == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
           RELEASE_TAG: ${{ needs.finalize-common-api.outputs.release_tag }}
-          BRANCH_VERSION: ${{ steps.meta.outputs.branch_version }}
-          SAFE_BRANCH: ${{ steps.meta.outputs.safe_branch }}
+          BRANCH_VERSION: ${{ steps.check.outputs.branch_version }}
+          SAFE_BRANCH: ${{ steps.check.outputs.safe_branch }}
         run: |
           mkdir -p release-assets
           shopt -s nullglob
@@ -453,8 +382,8 @@ jobs:
           gh release upload "$RELEASE_TAG" "${ASSETS[@]}" --repo "$REPO" --clobber
 
   bump-next-version:
-    needs: [finalize-common-api, build-and-attach-loaders]
-    if: ${{ always() && needs.finalize-common-api.result == 'success' && inputs.next_version != '' }}
+    needs: [finalize-common-api, build-matching-loaders]
+    if: ${{ always() && needs.finalize-common-api.result == 'success' }}
     runs-on: ubuntu-latest
 
     steps:
@@ -464,7 +393,7 @@ jobs:
           ref: common-api
           fetch-depth: 1
 
-      - name: Bump update.json to next dev version
+      - name: Bump update.json to next version
         env:
           NEXT_VERSION: ${{ inputs.next_version }}
         run: |
@@ -486,8 +415,6 @@ jobs:
               json.dump(data, f, indent=2)
               f.write("\n")
 
-          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
-              out.write(f"next_ver={next_ver}\n")
           print(f"Bumped update.json version to {next_ver}")
           EOF
           git config user.name "github-actions[bot]"
