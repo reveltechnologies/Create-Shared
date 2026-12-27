@@ -203,6 +203,26 @@ An addon can implement **both** `RevelLibMod` (for regular blocks, items, fluids
 
 ---
 
+## Testing in a Loader Client
+
+Copy `gradle/revel-runclient.gradle` (from Revel Lib) and `gradle/create-shared-runclient.gradle` (from Create Shared) into your addon's `gradle/` folder and add to `build.gradle`:
+
+```groovy
+apply from: file('gradle/create-shared-runclient.gradle')
+```
+
+Then launch any supported Minecraft version and loader directly:
+
+```bash
+./gradlew runclient neoforge 1.21.1
+./gradlew runclient forge 1.20.1
+./gradlew runclient fabric 1.21.1
+```
+
+It automatically stages **Create** (from Modrinth), **Create Shared** (from GitHub Releases), **Revel Lib** (from GitHub Releases), and your built addon JAR into `run/mods/` (reusing any compatible JARs already present there).
+
+---
+
 ## Common Pitfalls & Tips
 
 - **Use `compileOnly` for `common-api`:** Never shade `common-api` into your addon JAR. The installed Create Shared mod already bundles it.
