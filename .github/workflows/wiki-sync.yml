@@ -47,6 +47,11 @@ jobs:
       - name: Sync and Push
         if: steps.check-wiki.outputs.has_wiki == 'true'
         run: |
+          if [ ! -d "main-repo/docs" ]; then
+            echo "Notice: docs/ directory does not exist on this branch. Skipping wiki sync."
+            exit 0
+          fi
+
           rsync -av --delete --exclude '.git' --exclude 'images/' main-repo/docs/ wiki-repo/
 
           cd wiki-repo
