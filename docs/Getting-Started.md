@@ -57,7 +57,7 @@ dependencies {
 
 > **Credentials:** Define `gpr.user` and `gpr.key` (a GitHub PAT with `read:packages`) in `~/.gradle/gradle.properties`, or set `GITHUB_ACTOR` and `GITHUB_TOKEN` environment variables.
 
-> **Want a working project immediately?** Copy the verified starter template from [`template/`](https://github.com/reveltechnologies/Create-Shared/tree/common-api/template) — it includes dual `RevelLibMod` / `CreateSharedMod` entrypoints, custom items & creative tab, a kinetic machine with Wrench & Goggles, Create recipes, heat source, Display Link source, and a Ponder scene.
+> **Want a working project immediately?** Start from the verified template repository at [reveltechnologies/create-shared-mod-template](https://github.com/reveltechnologies/create-shared-mod-template) — it includes dual `RevelLibMod` / `CreateSharedMod` entrypoints, custom items & creative tab, a kinetic machine with Wrench & Goggles, Create recipes, heat source, Display Link source, and a Ponder scene.
 
 ---
 
