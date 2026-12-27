@@ -4,7 +4,7 @@
 
 # Create Shared Documentation
 
-**Create Shared** is a cross-loader, cross-version Minecraft library mod for **Create** addons, built on **[Revel Lib](https://github.com/reveltechnologies/Revel-Lib)**. It exposes a pure Java 17 `common-api` (`net.yigitguven.create_shared:common-api`) so addon authors can write their Create addon once and run it across supported Minecraft versions and mod loaders without loader- or Create-version-specific code.
+**Create Shared** is a cross-loader, cross-version Minecraft library mod for **Create** addons, built on **[Revel Lib](https://github.com/reveltechnologies/Revel-Lib)**. It exposes a pure Java 17 `common-api` (`net.yigitguven.create_shared:create-shared-api`) so addon authors can write their Create addon once and run it across supported Minecraft versions and mod loaders without loader- or Create-version-specific code.
 
 > **New to Create Shared?** Start with [Getting Started](Getting-Started) or jump right in with the ready-to-build [create-shared-mod-template](https://github.com/reveltechnologies/create-shared-mod-template) (includes example items, kinetic machine, Create recipes, Ponder scene, and `./gradlew runclient` support).
 
@@ -29,31 +29,31 @@
 ## Documentation Index
 
 ### Start Here
-- [Getting Started](Getting-Started) — Gradle setup, `neoforge.mods.toml` / `mods.toml` / `fabric.mod.json` metadata, `CreateSharedMod` entrypoint, complete `CreateRegistryService` reference, and packaging.
-- [Create World & IDs](Create-World-and-Ids) — Complete `CreateWorldService` runtime query facade and `CreateIds` constants for Create blocks, items, and tags.
+- [Getting Started](Getting-Started) â€” Gradle setup, `neoforge.mods.toml` / `mods.toml` / `fabric.mod.json` metadata, `CreateSharedMod` entrypoint, complete `CreateRegistryService` reference, and packaging.
+- [Create World & IDs](Create-World-and-Ids) â€” Complete `CreateWorldService` runtime query facade and `CreateIds` constants for Create blocks, items, and tags.
 
 ### Kinetics & Interactions
-- [Kinetics & Block Entities](Kinetics-and-Block-Entities) — `Axis`, `KineticType`, `ShaftRenderMode`, `KineticNetworkInfo`, `KineticContext`, `KineticBlockSettings`, `KineticBlockEntitySettings`, `KineticBlockEntityInstance`, and standalone stress registration.
-- [Wrench & Goggles](Wrench-and-Goggles) — `WrenchBehavior`, `WrenchContext`, `GoggleTooltipProvider`, `GoggleTooltipBuilder`, `TooltipLine`, and `TooltipStyle`.
+- [Kinetics & Block Entities](Kinetics-and-Block-Entities) â€” `Axis`, `KineticType`, `ShaftRenderMode`, `KineticNetworkInfo`, `KineticContext`, `KineticBlockSettings`, `KineticBlockEntitySettings`, `KineticBlockEntityInstance`, and standalone stress registration.
+- [Wrench & Goggles](Wrench-and-Goggles) â€” `WrenchBehavior`, `WrenchContext`, `GoggleTooltipProvider`, `GoggleTooltipBuilder`, `TooltipLine`, and `TooltipStyle`.
 
 ### Recipes & Processing
-- [Create Recipes](Create-Recipes) — All 15 `CreateRecipeType` values, `ProcessingOutput`, `FluidIngredient`, `HeatCondition`, `SequencedStep`, and `CreateRecipeSpec` factory methods and builder.
-- [Fan Processing & Heat](Fan-Processing-and-Heat) — `FanProcessingTypeSpec`, `AirCurrentInfo`, `HeatLevel`, and `HeatSourceSpec`.
+- [Create Recipes](Create-Recipes) â€” All 15 `CreateRecipeType` values, `ProcessingOutput`, `FluidIngredient`, `HeatCondition`, `SequencedStep`, and `CreateRecipeSpec` factory methods and builder.
+- [Fan Processing & Heat](Fan-Processing-and-Heat) â€” `FanProcessingTypeSpec`, `AirCurrentInfo`, `HeatLevel`, and `HeatSourceSpec`.
 
 ### Ponder, Logistics & Contraptions
-- [Ponder Scenes](Ponder-Scenes) — `PonderTagSpec`, `PonderSceneSpec`, `PonderStoryBoard`, and all 19 `PonderSceneBuilder` methods.
-- [Logistics & Contraptions](Logistics-and-Contraptions) — `DisplayLinkContext`, `DisplaySourceSpec`, `DisplayTargetSpec`, `ArmInteractionMode`, `ArmInteractionPointSpec`, `ContraptionContext`, `ContraptionMovementBehavior`, and `ContraptionInteractionBehavior`.
+- [Ponder Scenes](Ponder-Scenes) â€” `PonderTagSpec`, `PonderSceneSpec`, `PonderStoryBoard`, and all 19 `PonderSceneBuilder` methods.
+- [Logistics & Contraptions](Logistics-and-Contraptions) â€” `DisplayLinkContext`, `DisplaySourceSpec`, `DisplayTargetSpec`, `ArmInteractionMode`, `ArmInteractionPointSpec`, `ContraptionContext`, `ContraptionMovementBehavior`, and `ContraptionInteractionBehavior`.
 
 ### Platform & Maintenance
-- [Architecture & Platform Branches](Architecture-and-Platform-Branches) — `common-api` vs loader branches, `ServiceLoader` discovery, `jarJar` bundling, porting checklist, and release/wiki CI workflows.
+- [Architecture & Platform Branches](Architecture-and-Platform-Branches) â€” `common-api` vs loader branches, `ServiceLoader` discovery, `jarJar` bundling, porting checklist, and release/wiki CI workflows.
 
 ---
 
 ## Architecture Overview
 
-1. **Common API (`common-api` branch)** — Pure Java 17 module (`net.yigitguven.create_shared:common-api`) depending only on `com.reveltechnologies.revel_lib:common-api`. Zero Minecraft, loader, or Create imports.
-2. **ServiceLoader Bridge** — Each platform branch (e.g. `1.21.1-neoforge`) provides implementations of `CreateRegistryService` and `CreateWorldService` loaded automatically at runtime via Java `ServiceLoader`.
-3. **Revel Lib Foundation** — Blocks, items, fluids, inventories, screens, events, configs, and assets continue to use **[Revel Lib](https://github.com/reveltechnologies/Revel-Lib/wiki)** directly.
+1. **Common API (`common-api` branch)** â€” Pure Java 17 module (`net.yigitguven.create_shared:create-shared-api`) depending only on `com.reveltechnologies.revel_lib:common-api`. Zero Minecraft, loader, or Create imports.
+2. **ServiceLoader Bridge** â€” Each platform branch (e.g. `1.21.1-neoforge`) provides implementations of `CreateRegistryService` and `CreateWorldService` loaded automatically at runtime via Java `ServiceLoader`.
+3. **Revel Lib Foundation** â€” Blocks, items, fluids, inventories, screens, events, configs, and assets continue to use **[Revel Lib](https://github.com/reveltechnologies/Revel-Lib/wiki)** directly.
 
 ---
 

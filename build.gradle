@@ -16,6 +16,14 @@ java {
     withSourcesJar()
 }
 
+tasks.named('jar', Jar).configure {
+    manifest {
+        attributes([
+                'Automatic-Module-Name': 'net.yigitguven.create_shared.api'
+        ])
+    }
+}
+
 tasks.withType(JavaCompile).configureEach {
     options.release = 17
     options.encoding = 'UTF-8'

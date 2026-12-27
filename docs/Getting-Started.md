@@ -1,4 +1,4 @@
-[← Back to Wiki Home](Home)
+[â† Back to Wiki Home](Home)
 
 # Getting Started
 
@@ -17,7 +17,7 @@
 
 ## Gradle Setup
 
-Add GitHub Packages (or `mavenLocal()` for local development) and depend on `net.yigitguven.create_shared:common-api`. It transitively exposes `com.reveltechnologies.revel_lib:common-api` via the Gradle `api` configuration.
+Add GitHub Packages (or `mavenLocal()` for local development) and depend on `net.yigitguven.create_shared:create-shared-api`. It transitively exposes `com.reveltechnologies.revel_lib:common-api` via the Gradle `api` configuration.
 
 ```groovy
 plugins {
@@ -51,13 +51,13 @@ repositories {
 }
 
 dependencies {
-    compileOnly "net.yigitguven.create_shared:common-api:${create_shared_version}"
+    compileOnly "net.yigitguven.create_shared:create-shared-api:${create_shared_version}"
 }
 ```
 
 > **Credentials:** Define `gpr.user` and `gpr.key` (a GitHub PAT with `read:packages`) in `~/.gradle/gradle.properties`, or set `GITHUB_ACTOR` and `GITHUB_TOKEN` environment variables.
 
-> **Want a working project immediately?** Start from the verified template repository at [reveltechnologies/create-shared-mod-template](https://github.com/reveltechnologies/create-shared-mod-template) — it includes dual `RevelLibMod` / `CreateSharedMod` entrypoints, custom items & creative tab, a kinetic machine with Wrench & Goggles, Create recipes, heat source, Display Link source, and a Ponder scene.
+> **Want a working project immediately?** Start from the verified template repository at [reveltechnologies/create-shared-mod-template](https://github.com/reveltechnologies/create-shared-mod-template) â€” it includes dual `RevelLibMod` / `CreateSharedMod` entrypoints, custom items & creative tab, a kinetic machine with Wrench & Goggles, Create recipes, heat source, Display Link source, and a Ponder scene.
 
 ---
 
