@@ -1,0 +1,500 @@
+name: Release & Version Bump
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release version to finalize (e.g. 1.0.1.0)'
+        required: true
+        type: string
+      changelog:
+        description: 'Release changelog summary (supports markdown lines)'
+        required: true
+        type: string
+      sync_loader_branches:
+        description: 'Bump mod_version on loader branches to <version>.1 before building'
+        required: false
+        type: boolean
+        default: true
+      build_loader_jars:
+        description: 'Build all loader branches and attach JARs to the GitHub Release'
+        required: false
+        type: boolean
+        default: true
+      next_version:
+        description: 'Optional next dev version to bump update.json to after releasing (leave blank to skip)'
+        required: false
+        type: string
+        default: ''
+
+permissions:
+  contents: write
+  packages: write
+
+concurrency:
+  group: release-create-shared
+  cancel-in-progress: false
+
+jobs:
+  finalize-common-api:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+      release_tag: ${{ steps.meta.outputs.release_tag }}
+      branches: ${{ steps.branches.outputs.branches }}
+
+    steps:
+      - name: Checkout common-api
+        uses: actions/checkout@v6
+        with:
+          ref: common-api
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Validate version and update update.json + CHANGELOG.md
+        id: meta
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+          INPUT_CHANGELOG: ${{ inputs.changelog }}
+          REPO_URL: https://github.com/${{ github.repository }}
+        run: |
+          python3 - << 'EOF'
+          import datetime
+          import json
+          import os
+          import re
+
+          raw = os.environ["INPUT_VERSION"].strip()
+          version = re.sub(r'^v', '', raw)
+          if not re.match(r'^[0-9]+(\.[0-9]+){2,}(-[0-9A-Za-z.-]+)?$', version):
+              raise SystemExit(f"Error: Invalid version format '{raw}'. Expected e.g. 1.0.1.0")
+
+          changelog_input = os.environ["INPUT_CHANGELOG"].strip()
+          if not changelog_input:
+              raise SystemExit("Error: changelog input cannot be empty.")
+
+          today = datetime.date.today().isoformat()
+          repo_url = os.environ["REPO_URL"]
+
+          # 1. Update update.json
+          update_path = "update.json"
+          if os.path.exists(update_path):
+              with open(update_path, "r", encoding="utf-8") as f:
+                  data = json.load(f)
+          else:
+              data = {
+                  "homepage": repo_url,
+                  "version": version,
+                  "promos": {}
+              }
+
+          data["version"] = version
+          promos = data.setdefault("promos", {})
+          for k in list(promos.keys()):
+              if k.endswith("-latest") or k.endswith("-recommended"):
+                  promos[k] = version
+
+          # Record changelog summary under each MC version key present in update.json
+          summary_line = " ".join(
+              line.lstrip("-* ").strip()
+              for line in changelog_input.splitlines()
+              if line.strip()
+          )
+          for k, v in list(data.items()):
+              if k not in ("homepage", "version", "promos") and isinstance(v, dict):
+                  v[version] = summary_line
+
+          with open(update_path, "w", encoding="utf-8") as f:
+              json.dump(data, f, indent=2)
+              f.write("\n")
+
+          # 2. Update CHANGELOG.md
+          formatted_body = changelog_input
+          if not formatted_body.startswith("#"):
+              lines = [l.strip() for l in formatted_body.splitlines() if l.strip()]
+              formatted_body = "### Changed\n" + "\n".join(
+                  l if l.startswith(("-", "*")) else f"- {l}"
+                  for l in lines
+              )
+
+          section_header = f"## [{version}] - {today}"
+          new_section = f"{section_header}\n{formatted_body}"
+
+          changelog_path = "CHANGELOG.md"
+          if os.path.exists(changelog_path):
+              with open(changelog_path, "r", encoding="utf-8") as f:
+                  content = f.read()
+          else:
+              content = "# Changelog\n"
+
+          pattern = r'^##\s+\[?v?([0-9]+\.[0-9]+\.[0-9]+(?:\.[0-9]+)*(?:-[0-9A-Za-z.-]+)?)\]?(?:\s+-\s+[^\n]+)?'
+          matches = list(re.finditer(pattern, content, flags=re.MULTILINE))
+
+          replaced = False
+          for i, m in enumerate(matches):
+              if m.group(1) == version:
+                  start = m.start()
+                  end = matches[i + 1].start() if i + 1 < len(matches) else len(content)
+                  content = content[:start].rstrip() + "\n\n" + new_section + "\n\n" + content[end:].lstrip()
+                  replaced = True
+                  break
+
+          if not replaced:
+              if matches:
+                  insert_at = matches[0].start()
+                  content = content[:insert_at].rstrip() + "\n\n" + new_section + "\n\n" + content[insert_at:].lstrip()
+              else:
+                  content = content.rstrip() + "\n\n" + new_section + "\n"
+
+          with open(changelog_path, "w", encoding="utf-8") as f:
+              f.write(content.rstrip() + "\n")
+
+          # Build release notes file
+          matches_after = list(re.finditer(pattern, content, flags=re.MULTILINE))
+          prev_ver = None
+          for i, m in enumerate(matches_after):
+              if m.group(1) == version and i + 1 < len(matches_after):
+                  prev_ver = matches_after[i + 1].group(1)
+                  break
+
+          notes_parts = [formatted_body]
+          if prev_ver:
+              notes_parts.append(f"**Full Changelog**: {repo_url}/compare/v{prev_ver}...v{version}")
+          notes_parts.append(
+              "---\n"
+              "### Links\n"
+              f"- **Packages:** {repo_url}/packages\n"
+              f"- **Wiki (Docs):** {repo_url}/wiki\n"
+              f"- **Source:** {repo_url}\n"
+              f"- **Issues:** {repo_url}/issues\n"
+              "- **Revel Lib:** https://github.com/reveltechnologies/Revel-Lib"
+          )
+          with open("/tmp/release_notes.md", "w", encoding="utf-8") as nf:
+              nf.write("\n\n".join(notes_parts) + "\n")
+
+          # Sanitized single-line/plain summary for Maven POM description
+          pkg_desc = formatted_body.replace("<", "").replace(">", "")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              out.write(f"version={version}\n")
+              out.write(f"release_tag=v{version}\n")
+              out.write("package_description<<EOF_DESC\n")
+              out.write(pkg_desc + "\n")
+              out.write("EOF_DESC\n")
+
+          print(f"Finalized version {version} (tag v{version}) in update.json and CHANGELOG.md.")
+          EOF
+
+      - name: Commit finalized release metadata and tag
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+          RELEASE_TAG: ${{ steps.meta.outputs.release_tag }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add update.json CHANGELOG.md
+          if [ -n "$(git status --porcelain update.json CHANGELOG.md)" ]; then
+            git commit -m "Release ${RELEASE_TAG} [skip ci]"
+            git push origin common-api
+          else
+            echo "update.json and CHANGELOG.md already up to date."
+          fi
+
+          git tag -f "$RELEASE_TAG" HEAD
+          git push --force origin "refs/tags/${RELEASE_TAG}"
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v5
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Make Gradle wrapper executable
+        run: chmod +x ./gradlew
+
+      - name: Publish common-api to GitHub Packages
+        env:
+          GITHUB_ACTOR: ${{ github.actor }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PACKAGE_DESCRIPTION: ${{ steps.meta.outputs.package_description }}
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          set +e
+          OUTPUT=$(./gradlew publish 2>&1)
+          STATUS=$?
+          echo "$OUTPUT"
+          if [ $STATUS -ne 0 ]; then
+            if echo "$OUTPUT" | grep -Eqi "409|Conflict|already exists"; then
+              echo "Package version ${VERSION} already exists in GitHub Packages. Continuing."
+              exit 0
+            fi
+            exit $STATUS
+          fi
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ steps.meta.outputs.release_tag }}
+        run: |
+          if gh release view "$RELEASE_TAG" --repo "$REPO" >/dev/null 2>&1; then
+            echo "Updating existing release ${RELEASE_TAG}..."
+            gh release edit "$RELEASE_TAG" \
+              --repo "$REPO" \
+              --title "$RELEASE_TAG" \
+              --notes-file /tmp/release_notes.md
+          else
+            echo "Creating release ${RELEASE_TAG}..."
+            gh release create "$RELEASE_TAG" \
+              --repo "$REPO" \
+              --title "$RELEASE_TAG" \
+              --notes-file /tmp/release_notes.md \
+              --target common-api
+          fi
+
+      - name: Discover loader branches
+        id: branches
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          BRANCHES=$(gh api "repos/${{ github.repository }}/branches" --paginate --jq '[.[].name | select(. != "common-api" and . != "common" and . != "main" and . != "master" and . != "gh-pages")] | @json')
+          echo "Discovered loader branches: $BRANCHES"
+          echo "branches=$BRANCHES" >> "$GITHUB_OUTPUT"
+
+  build-and-attach-loaders:
+    needs: finalize-common-api
+    if: ${{ inputs.build_loader_jars && needs.finalize-common-api.outputs.branches != '[]' }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        branch: ${{ fromJson(needs.finalize-common-api.outputs.branches) }}
+
+    steps:
+      - name: Checkout ${{ matrix.branch }}
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ matrix.branch }}
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Sync loader mod_version (if enabled)
+        id: meta
+        env:
+          INPUT_BRANCH: ${{ matrix.branch }}
+          RELEASE_VERSION: ${{ needs.finalize-common-api.outputs.version }}
+          SYNC_VERSION: ${{ inputs.sync_loader_branches }}
+        run: |
+          python3 - << 'EOF'
+          import os
+          import re
+
+          branch = os.environ["INPUT_BRANCH"].strip()
+          safe_branch = branch.replace("/", "-")
+          release_version = os.environ["RELEASE_VERSION"].strip()
+          sync_version = os.environ["SYNC_VERSION"].lower() == "true"
+
+          props = {}
+          props_path = "gradle.properties"
+          if os.path.exists(props_path):
+              with open(props_path, "r", encoding="utf-8") as f:
+                  content = f.read()
+              for line in content.splitlines():
+                  s = line.strip()
+                  if not s or s.startswith("#") or "=" not in s:
+                      continue
+                  k, v = s.split("=", 1)
+                  props[k.strip()] = v.strip()
+          else:
+              content = ""
+
+          mod_id = props.get("mod_id") or props.get("archives_base_name") or "create_shared"
+          current_ver = re.sub(r'^v', '', props.get("mod_version") or props.get("version") or release_version)
+          branch_version = current_ver
+          updated = False
+
+          if sync_version and os.path.exists(props_path) and "mod_version" in props:
+              cur_prefix = ".".join(current_ver.split(".")[:4])
+              if cur_prefix != release_version:
+                  branch_version = f"{release_version}.1"
+                  content = re.sub(
+                      r'^mod_version\s*=.*$',
+                      f'mod_version={branch_version}',
+                      content,
+                      flags=re.MULTILINE
+                  )
+                  with open(props_path, "w", encoding="utf-8") as f:
+                      f.write(content)
+                  updated = True
+                  print(f"Updated mod_version on {branch}: {current_ver} -> {branch_version}")
+              else:
+                  print(f"mod_version on {branch} already matches {release_version} ({current_ver}).")
+
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              out.write(f"mod_id={mod_id}\n")
+              out.write(f"branch_version={branch_version}\n")
+              out.write(f"safe_branch={safe_branch}\n")
+              out.write(f"updated={'true' if updated else 'false'}\n")
+          EOF
+
+      - name: Commit synced mod_version on ${{ matrix.branch }}
+        if: steps.meta.outputs.updated == 'true'
+        env:
+          BRANCH: ${{ matrix.branch }}
+          BRANCH_VERSION: ${{ steps.meta.outputs.branch_version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add gradle.properties
+          git commit -m "Bump mod_version to ${BRANCH_VERSION} [skip ci]"
+          git push origin "HEAD:${BRANCH}"
+
+      - name: Detect JDK version
+        id: jdk
+        run: |
+          if grep -Eq 'JavaLanguageVersion\.of\(21\)|VERSION_21|release\s*=\s*21' build.gradle; then
+            echo "version=21" >> "$GITHUB_OUTPUT"
+          else
+            echo "version=17" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up JDK ${{ steps.jdk.outputs.version }}
+        uses: actions/setup-java@v5
+        with:
+          java-version: ${{ steps.jdk.outputs.version }}
+          distribution: 'temurin'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Make Gradle wrapper executable
+        run: chmod +x ./gradlew
+
+      - name: Build ${{ matrix.branch }}
+        env:
+          GITHUB_ACTOR: ${{ github.actor }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MOD_ID: ${{ steps.meta.outputs.mod_id }}
+          BRANCH_VERSION: ${{ steps.meta.outputs.branch_version }}
+        run: |
+          ./gradlew build
+
+          shopt -s nullglob
+          has_sources=false
+          for jar in build/libs/*-sources.jar; do
+            case "$jar" in
+              *-sources-dev.jar) ;;
+              *) has_sources=true ;;
+            esac
+          done
+
+          if [ "$has_sources" = false ]; then
+            echo "No sources JAR found; packaging manually from src/main..."
+            SOURCES_JAR="build/libs/${MOD_ID}-${BRANCH_VERSION}-sources.jar"
+            JAR_ARGS=()
+            [ -d "src/main/java" ] && JAR_ARGS+=(-C src/main/java .)
+            [ -d "src/main/resources" ] && JAR_ARGS+=(-C src/main/resources .)
+            if [ ${#JAR_ARGS[@]} -gt 0 ]; then
+              jar cf "$SOURCES_JAR" "${JAR_ARGS[@]}"
+            fi
+          fi
+
+          ls -la build/libs/
+
+      - name: Prepare and attach release assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ needs.finalize-common-api.outputs.release_tag }}
+          BRANCH_VERSION: ${{ steps.meta.outputs.branch_version }}
+          SAFE_BRANCH: ${{ steps.meta.outputs.safe_branch }}
+        run: |
+          mkdir -p release-assets
+          shopt -s nullglob
+
+          for jar in build/libs/*.jar; do
+            base=$(basename "$jar" .jar)
+            case "$base" in
+              *-dev|*-dev-shadow|*-sources-dev|*-javadoc)
+                continue
+                ;;
+            esac
+
+            if [[ "$base" == *"$BRANCH_VERSION"* ]]; then
+              asset_name="${base}-${SAFE_BRANCH}.jar"
+            elif [[ "$base" == *-sources ]]; then
+              prefix="${base%-sources}"
+              asset_name="${prefix}-${BRANCH_VERSION}-sources-${SAFE_BRANCH}.jar"
+            else
+              asset_name="${base}-${BRANCH_VERSION}-${SAFE_BRANCH}.jar"
+            fi
+
+            cp "$jar" "release-assets/${asset_name}"
+          done
+
+          ASSETS=(release-assets/*.jar)
+          if [ ${#ASSETS[@]} -eq 0 ]; then
+            echo "Error: No release JARs found for ${{ matrix.branch }}"
+            exit 1
+          fi
+
+          RELEASE_JSON=$(gh release view "$RELEASE_TAG" --repo "$REPO" --json assets)
+          OLD_ASSETS=$(echo "$RELEASE_JSON" | jq -r --arg suffix "-${SAFE_BRANCH}.jar" --arg src_suffix "-${SAFE_BRANCH}-sources.jar" '.assets[].name | select(endswith($suffix) or endswith($src_suffix))')
+          if [ -n "$OLD_ASSETS" ]; then
+            while IFS= read -r asset; do
+              [ -z "$asset" ] && continue
+              gh release delete-asset "$RELEASE_TAG" "$asset" --repo "$REPO" --yes
+            done <<< "$OLD_ASSETS"
+          fi
+
+          gh release upload "$RELEASE_TAG" "${ASSETS[@]}" --repo "$REPO" --clobber
+
+  bump-next-version:
+    needs: [finalize-common-api, build-and-attach-loaders]
+    if: ${{ always() && needs.finalize-common-api.result == 'success' && inputs.next_version != '' }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout common-api
+        uses: actions/checkout@v6
+        with:
+          ref: common-api
+          fetch-depth: 1
+
+      - name: Bump update.json to next dev version
+        env:
+          NEXT_VERSION: ${{ inputs.next_version }}
+        run: |
+          python3 - << 'EOF'
+          import json
+          import os
+          import re
+
+          raw = os.environ["NEXT_VERSION"].strip()
+          next_ver = re.sub(r'^v', '', raw)
+          if not re.match(r'^[0-9]+(\.[0-9]+){2,}(-[0-9A-Za-z.-]+)?$', next_ver):
+              raise SystemExit(f"Error: Invalid next_version format '{raw}'.")
+
+          with open("update.json", "r", encoding="utf-8") as f:
+              data = json.load(f)
+
+          data["version"] = next_ver
+          with open("update.json", "w", encoding="utf-8") as f:
+              json.dump(data, f, indent=2)
+              f.write("\n")
+
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              out.write(f"next_ver={next_ver}\n")
+          print(f"Bumped update.json version to {next_ver}")
+          EOF
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add update.json
+          if [ -n "$(git status --porcelain update.json)" ]; then
+            NEXT_VER=$(jq -r '.version' update.json)
+            git commit -m "Bump version to ${NEXT_VER} [skip ci]"
+            git push origin common-api
+          fi
