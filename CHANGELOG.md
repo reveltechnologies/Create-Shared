@@ -2,7 +2,7 @@
 
 ## [1.0.0.2] - 2026-12-27
 ### Changed
-- Bumped `create-shared-api` to `1.0.0.2` and NeoForge `1.21.1` build to `1.0.0.2.1`.
+- Bumped `common-api` to `1.0.0.2` and NeoForge `1.21.1` build to `1.0.0.2.1`.
 - Updated Revel Lib dependency to `1.0.1.1` (bringing `TextureWidget` tinting, `ButtonWidget` tooltips, custom screen scrolling/inventories, and translatable labels).
 
 ## [1.0.0.1] - 2026-12-27
@@ -11,7 +11,7 @@
 - **Documentation & Tooling**: Added comprehensive developer wiki under `docs/`, Modrinth/CurseForge links, and `gradle/create-shared-runclient.gradle`.
 
 ### Changed
-- Renamed common API artifact to `net.yigitguven.create_shared:create-shared-api` (`Automatic-Module-Name: net.yigitguven.create_shared.api`) to prevent JarJar module collisions with Revel Lib.
+- Added `Automatic-Module-Name: net.yigitguven.create_shared.api` to `common-api` to prevent JarJar module collisions with Revel Lib.
 
 ### Fixed
 - Unwrapped Revel Lib `WorldAccess` and `PlayerAccess` instances in `NeoForgeCreateWorldService` so `getVault` and world queries resolve correctly at runtime.

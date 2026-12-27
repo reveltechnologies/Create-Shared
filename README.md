@@ -31,7 +31,7 @@ Create Shared is a **library mod** and does not add standalone gameplay items or
 
 Create Shared lets you build a complete Create addon from start to finish in a single shared codebase:
 
-1. **Write Once in a Shared Project**: Depend on `net.yigitguven.create_shared:create-shared-api` (which transitively brings in `com.reveltechnologies.revel_lib:common-api`) and keep your addon's core logic in one pure Java 17 project with zero Minecraft, loader, or Create imports.
+1. **Write Once in a Shared Project**: Depend on `net.yigitguven.create_shared:common-api` (which transitively brings in `com.reveltechnologies.revel_lib:common-api`) and keep your addon's core logic in one pure Java 17 project with zero Minecraft, loader, or Create imports.
 2. **Build Kinetics, Machines & Ponder Easily**: Register kinetic blocks and block entities, stress impact and capacity, shaft/cogwheel render modes, wrench behaviors, goggle tooltips, and declarative Ponder tags and storyboards.
 3. **Unified Create Recipes, Fan Processing & Logistics**: Define all 15 Create recipe types, custom Encased Fan processing types, boiler heat sources, Display Link sources/targets, Mechanical Arm interaction points, and contraption movement/interaction behaviors.
 4. **Ship Across Loaders & Versions**: Compile once and run across supported Minecraft versions and mod loaders while Create Shared's platform branches bridge the differences in Create underneath.

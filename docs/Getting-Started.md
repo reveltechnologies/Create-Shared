@@ -17,7 +17,7 @@
 
 ## Gradle Setup
 
-Add GitHub Packages (or `mavenLocal()` for local development) and depend on `net.yigitguven.create_shared:create-shared-api`. It transitively exposes `com.reveltechnologies.revel_lib:common-api` via the Gradle `api` configuration.
+Add GitHub Packages (or `mavenLocal()` for local development) and depend on `net.yigitguven.create_shared:common-api`. It transitively exposes `com.reveltechnologies.revel_lib:common-api` via the Gradle `api` configuration.
 
 ```groovy
 plugins {
@@ -51,7 +51,7 @@ repositories {
 }
 
 dependencies {
-    compileOnly "net.yigitguven.create_shared:create-shared-api:${create_shared_version}"
+    compileOnly "net.yigitguven.create_shared:common-api:${create_shared_version}"
 }
 ```
 

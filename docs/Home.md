@@ -4,7 +4,7 @@
 
 # Create Shared Documentation
 
-**Create Shared** is a cross-loader, cross-version Minecraft library mod for **Create** addons, built on **[Revel Lib](https://github.com/reveltechnologies/Revel-Lib)**. It exposes a pure Java 17 `common-api` (`net.yigitguven.create_shared:create-shared-api`) so addon authors can write their Create addon once and run it across supported Minecraft versions and mod loaders without loader- or Create-version-specific code.
+**Create Shared** is a cross-loader, cross-version Minecraft library mod for **Create** addons, built on **[Revel Lib](https://github.com/reveltechnologies/Revel-Lib)**. It exposes a pure Java 17 `common-api` (`net.yigitguven.create_shared:common-api`) so addon authors can write their Create addon once and run it across supported Minecraft versions and mod loaders without loader- or Create-version-specific code.
 
 > **New to Create Shared?** Start with [Getting Started](Getting-Started) or jump right in with the ready-to-build [create-shared-mod-template](https://github.com/reveltechnologies/create-shared-mod-template) (includes example items, kinetic machine, Create recipes, Ponder scene, and `./gradlew runclient` support).
 
@@ -51,7 +51,7 @@
 
 ## Architecture Overview
 
-1. **Common API (`common-api` branch)** â€” Pure Java 17 module (`net.yigitguven.create_shared:create-shared-api`) depending only on `com.reveltechnologies.revel_lib:common-api`. Zero Minecraft, loader, or Create imports.
+1. **Common API (`common-api` branch)** â€” Pure Java 17 module (`net.yigitguven.create_shared:common-api`) depending only on `com.reveltechnologies.revel_lib:common-api`. Zero Minecraft, loader, or Create imports.
 2. **ServiceLoader Bridge** â€” Each platform branch (e.g. `1.21.1-neoforge`) provides implementations of `CreateRegistryService` and `CreateWorldService` loaded automatically at runtime via Java `ServiceLoader`.
 3. **Revel Lib Foundation** â€” Blocks, items, fluids, inventories, screens, events, configs, and assets continue to use **[Revel Lib](https://github.com/reveltechnologies/Revel-Lib/wiki)** directly.
 
