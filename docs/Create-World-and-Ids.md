@@ -36,6 +36,23 @@ If no platform implementation is registered, `INSTANCE` falls back to a safe no-
 | `isWearingGoggles(PlayerAccess player)` | `boolean` | Returns `true` if the player is wearing Engineer's Goggles. |
 | `isHoldingWrench(PlayerAccess player)` | `boolean` | Returns `true` if the player is holding a Create Wrench in main or off hand. |
 | `getCreateVersion()` | `String` | Returns the loaded Create mod version string (or `"unknown"`). |
+| `isItemVault(ResourceId blockId)` | `boolean` | Returns `true` if `blockId` is a Create Item Vault or compatible Vibrant Vault / shipping container. |
+| `getVault(WorldAccess world, BlockPos pos)` | `Optional<VaultAccess>` | Returns a cross-loader `VaultAccess` handle for the Item Vault at `pos`, if present. |
+
+### `VaultAccess` Reference
+
+Package: `net.yigitguven.create_shared.api.storage.VaultAccess`
+
+| Method | Return | Description |
+| :--- | :--- | :--- |
+| `getSlotCount()` | `int` | Total number of slots in the vault structure. |
+| `getStack(int slot)` | `ItemStackData` | Returns the item stack stored at `slot`. |
+| `extractItem(int slot, int maxAmount, boolean simulate)` | `ItemStackData` | Extracts up to `maxAmount` items from `slot`. |
+| `insertItem(ItemStackData stack, boolean simulate)` | `ItemStackData` | Inserts `stack` into the vault and returns any remainder. |
+| `getOccupiedSlots()` | `int` | Count of non-empty slots in the vault. |
+| `getTotalItemCount()` | `long` | Total item count across all slots. |
+| `getEstimatedCapacity()` | `long` | Estimated maximum capacity (`getSlotCount() * 64L`). |
+| `getVaultColor()` | `Optional<String>` | Returns the dye color name for Create: Vibrant Vaults (empty for standard vaults). |
 
 ---
 
