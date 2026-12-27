@@ -1,9 +1,20 @@
-### Create Shared
-- [[Home]]
+### [Home](Home)
 
-### Links
-- [Revel Lib Wiki](https://github.com/reveltechnologies/Revel-Lib/wiki)
-- [GitHub Packages](https://github.com/reveltechnologies/Create-Shared/packages)
-- [GitHub Repository](https://github.com/reveltechnologies/Create-Shared)
-- [Issues](https://github.com/reveltechnologies/Create-Shared/issues)
-- [Discord](https://discord.gg/WE4vFTRwcV)
+**Start Here**
+- [Getting Started](Getting-Started)
+- [Create World & IDs](Create-World-and-Ids)
+
+**Kinetics & Interactions**
+- [Kinetics & Block Entities](Kinetics-and-Block-Entities)
+- [Wrench & Goggles](Wrench-and-Goggles)
+
+**Recipes & Processing**
+- [Create Recipes](Create-Recipes)
+- [Fan Processing & Heat](Fan-Processing-and-Heat)
+
+**Ponder, Logistics & Contraptions**
+- [Ponder Scenes](Ponder-Scenes)
+- [Logistics & Contraptions](Logistics-and-Contraptions)
+
+**Platform & Maintenance**
+- [Architecture & Platform Branches](Architecture-and-Platform-Branches)

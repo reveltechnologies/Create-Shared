@@ -1,29 +1,66 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/reveltechnologies/Create-Shared/common-api/docs/images/create_shared_wiki_banner.png" alt="Create Shared Wiki" width="460" />
+  <a name="create-shared-wiki-banner"><img src="https://raw.githubusercontent.com/reveltechnologies/Create-Shared/common-api/docs/images/create_shared_wiki_banner.png" alt="Create Shared Wiki" width="460" /></a>
 </p>
 
-Welcome to the **Create Shared** documentation wiki!
+# Create Shared Documentation
 
-**Create Shared** is a cross-loader, cross-version **Create** addon library built on **[Revel Lib](https://github.com/reveltechnologies/Revel-Lib)**. It exposes a pure Java 17 `common-api` (`net.yigitguven.create_shared:common-api`) so addon authors can write their Create addon once and run it across supported Minecraft versions and mod loaders.
+**Create Shared** is a cross-loader, cross-version Minecraft library mod for **Create** addons, built on **[Revel Lib](https://github.com/reveltechnologies/Revel-Lib)**. It exposes a pure Java 17 `common-api` (`net.yigitguven.create_shared:common-api`) so addon authors can write their Create addon once and run it across supported Minecraft versions and mod loaders without loader- or Create-version-specific code.
 
-## API Modules (`net.yigitguven.create_shared.api`)
+> **New to Create Shared?** Start with [Getting Started](Getting-Started) to add the dependency, wire up `CreateSharedMod`, and register content through `CreateRegistryService`.
 
-| Package | Description |
-| --- | --- |
-| `api` | `CreateSharedMod`, `CreateRegistryService`, `CreateWorldService`, `CreateIds` |
-| `api.kinetic` | Kinetic blocks, block entities, stress impact/capacity, rotation context, render modes, network snapshots |
-| `api.recipe` | All 15 Create recipe types (crushing, milling, mixing, compacting, pressing, cutting, splashing, haunting, deploying, sandpaper polishing, filling, emptying, item application, mechanical crafting, sequenced assembly) |
-| `api.interaction` | Wrench behaviors (`WrenchBehavior`, `WrenchContext`) and Engineer's Goggles tooltips (`GoggleTooltipProvider`, `GoggleTooltipBuilder`) |
-| `api.ponder` | Declarative Ponder tags (`PonderTagSpec`), scenes (`PonderSceneSpec`), and storyboards (`PonderSceneBuilder`) |
-| `api.fan` | Custom Encased Fan processing types (`FanProcessingTypeSpec`) and air current queries (`AirCurrentInfo`) |
-| `api.processing` | Heat levels (`HeatLevel`) and boiler heat source registration (`HeatSourceSpec`) |
-| `api.logistics` | Display Link sources/targets and Mechanical Arm interaction points |
-| `api.contraption` | Contraption movement and moving interaction behaviors |
+---
 
-## Related Links
+## What Are You Trying to Build?
 
-- **[Revel Lib Wiki](https://github.com/reveltechnologies/Revel-Lib/wiki)** — Core cross-loader blocks, items, fluids, inventories, UI, and world APIs
-- **[GitHub Packages](https://github.com/reveltechnologies/Create-Shared/packages)** — Maven artifacts (`net.yigitguven.create_shared:common-api`)
-- **[Source Repository](https://github.com/reveltechnologies/Create-Shared)**
-- **[Issues](https://github.com/reveltechnologies/Create-Shared/issues)**
-- **[Discord](https://discord.gg/WE4vFTRwcV)**
+| Goal | Go To |
+| :--- | :--- |
+| Set up Gradle, mod metadata, `CreateSharedMod`, and `CreateRegistryService` | [Getting Started](Getting-Started) |
+| Query RPM, stress, overstressed state, heat, goggles, wrench, or use `CreateIds` | [Create World & IDs](Create-World-and-Ids) |
+| Register kinetic blocks, kinetic block entities, stress values, and rotation ticks | [Kinetics & Block Entities](Kinetics-and-Block-Entities) |
+| Add crushing, milling, mixing, pressing, sequenced assembly, or mechanical crafting recipes | [Create Recipes](Create-Recipes) |
+| Add custom Wrench behaviors or Engineer's Goggles tooltips | [Wrench & Goggles](Wrench-and-Goggles) |
+| Create declarative Ponder tags, scenes, and animated storyboards | [Ponder Scenes](Ponder-Scenes) |
+| Register custom Encased Fan processing types or boiler/basin heat sources | [Fan Processing & Heat](Fan-Processing-and-Heat) |
+| Hook up Display Links, Mechanical Arm points, or contraption behaviors | [Logistics & Contraptions](Logistics-and-Contraptions) |
+| Understand branch structure, `ServiceLoader`, porting, or GitHub Actions | [Architecture & Platform Branches](Architecture-and-Platform-Branches) |
+
+---
+
+## Documentation Index
+
+### Start Here
+- [Getting Started](Getting-Started) — Gradle setup, `neoforge.mods.toml` / `mods.toml` / `fabric.mod.json` metadata, `CreateSharedMod` entrypoint, complete `CreateRegistryService` reference, and packaging.
+- [Create World & IDs](Create-World-and-Ids) — Complete `CreateWorldService` runtime query facade and `CreateIds` constants for Create blocks, items, and tags.
+
+### Kinetics & Interactions
+- [Kinetics & Block Entities](Kinetics-and-Block-Entities) — `Axis`, `KineticType`, `ShaftRenderMode`, `KineticNetworkInfo`, `KineticContext`, `KineticBlockSettings`, `KineticBlockEntitySettings`, `KineticBlockEntityInstance`, and standalone stress registration.
+- [Wrench & Goggles](Wrench-and-Goggles) — `WrenchBehavior`, `WrenchContext`, `GoggleTooltipProvider`, `GoggleTooltipBuilder`, `TooltipLine`, and `TooltipStyle`.
+
+### Recipes & Processing
+- [Create Recipes](Create-Recipes) — All 15 `CreateRecipeType` values, `ProcessingOutput`, `FluidIngredient`, `HeatCondition`, `SequencedStep`, and `CreateRecipeSpec` factory methods and builder.
+- [Fan Processing & Heat](Fan-Processing-and-Heat) — `FanProcessingTypeSpec`, `AirCurrentInfo`, `HeatLevel`, and `HeatSourceSpec`.
+
+### Ponder, Logistics & Contraptions
+- [Ponder Scenes](Ponder-Scenes) — `PonderTagSpec`, `PonderSceneSpec`, `PonderStoryBoard`, and all 19 `PonderSceneBuilder` methods.
+- [Logistics & Contraptions](Logistics-and-Contraptions) — `DisplayLinkContext`, `DisplaySourceSpec`, `DisplayTargetSpec`, `ArmInteractionMode`, `ArmInteractionPointSpec`, `ContraptionContext`, `ContraptionMovementBehavior`, and `ContraptionInteractionBehavior`.
+
+### Platform & Maintenance
+- [Architecture & Platform Branches](Architecture-and-Platform-Branches) — `common-api` vs loader branches, `ServiceLoader` discovery, `jarJar` bundling, porting checklist, and release/wiki CI workflows.
+
+---
+
+## Architecture Overview
+
+1. **Common API (`common-api` branch)** — Pure Java 17 module (`net.yigitguven.create_shared:common-api`) depending only on `com.reveltechnologies.revel_lib:common-api`. Zero Minecraft, loader, or Create imports.
+2. **ServiceLoader Bridge** — Each platform branch (e.g. `1.21.1-neoforge`) provides implementations of `CreateRegistryService` and `CreateWorldService` loaded automatically at runtime via Java `ServiceLoader`.
+3. **Revel Lib Foundation** — Blocks, items, fluids, inventories, screens, events, configs, and assets continue to use **[Revel Lib](https://github.com/reveltechnologies/Revel-Lib/wiki)** directly.
+
+---
+
+## Links
+
+- **Packages:** [GitHub Packages](https://github.com/reveltechnologies/Create-Shared/packages)
+- **Source:** [GitHub Repository](https://github.com/reveltechnologies/Create-Shared)
+- **Issues:** [GitHub Issues](https://github.com/reveltechnologies/Create-Shared/issues)
+- **Discord:** [Join our Discord](https://discord.gg/WE4vFTRwcV)
+- **Revel Lib Wiki:** [github.com/reveltechnologies/Revel-Lib/wiki](https://github.com/reveltechnologies/Revel-Lib/wiki)
