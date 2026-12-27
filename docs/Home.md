@@ -6,7 +6,7 @@
 
 **Create Shared** is a cross-loader, cross-version Minecraft library mod for **Create** addons, built on **[Revel Lib](https://github.com/reveltechnologies/Revel-Lib)**. It exposes a pure Java 17 `common-api` (`net.yigitguven.create_shared:common-api`) so addon authors can write their Create addon once and run it across supported Minecraft versions and mod loaders without loader- or Create-version-specific code.
 
-> **New to Create Shared?** Start with [Getting Started](Getting-Started) to add the dependency, wire up `CreateSharedMod`, and register content through `CreateRegistryService`.
+> **New to Create Shared?** Start with [Getting Started](Getting-Started) or jump right in with the ready-to-build [create-shared-mod-template](https://github.com/reveltechnologies/create-shared-mod-template) (includes example items, kinetic machine, Create recipes, Ponder scene, and `./gradlew runclient` support).
 
 ---
 
@@ -59,6 +59,7 @@
 
 ## Links
 
+- **Mod Template:** [reveltechnologies/create-shared-mod-template](https://github.com/reveltechnologies/create-shared-mod-template)
 - **Packages:** [GitHub Packages](https://github.com/reveltechnologies/Create-Shared/packages)
 - **Source:** [GitHub Repository](https://github.com/reveltechnologies/Create-Shared)
 - **Issues:** [GitHub Issues](https://github.com/reveltechnologies/Create-Shared/issues)

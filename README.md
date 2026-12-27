@@ -38,6 +38,7 @@ Browse the [Create Shared Wiki](https://github.com/reveltechnologies/Create-Shar
 
 ## Links
 
+- **Mod Template:** [reveltechnologies/create-shared-mod-template](https://github.com/reveltechnologies/create-shared-mod-template)
 - **Packages:** [GitHub Packages](https://github.com/reveltechnologies/Create-Shared/packages)
 - **Wiki (Docs):** [GitHub Wiki](https://github.com/reveltechnologies/Create-Shared/wiki)
 - **Source:** [GitHub Repository](https://github.com/reveltechnologies/Create-Shared)
