@@ -1,20 +1,30 @@
 package net.yigitguven.create_shared.neoforge;
 
 import com.reveltechnologies.revel_lib.api.BlockPos;
+import com.reveltechnologies.revel_lib.api.ResourceId;
+import com.reveltechnologies.revel_lib.api.item.ItemStackData;
 import com.reveltechnologies.revel_lib.api.world.PlayerAccess;
 import com.reveltechnologies.revel_lib.api.world.WorldAccess;
 import com.simibubi.create.AllItems;
 import com.simibubi.create.api.boiler.BoilerHeater;
 import com.simibubi.create.content.equipment.goggles.GogglesItem;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.neoforged.fml.ModList;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
 import net.yigitguven.create_shared.api.CreateWorldService;
 import net.yigitguven.create_shared.api.fan.AirCurrentInfo;
 import net.yigitguven.create_shared.api.kinetic.KineticNetworkInfo;
 import net.yigitguven.create_shared.api.processing.HeatLevel;
+import net.yigitguven.create_shared.api.storage.VaultAccess;
 
+import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 
 public final class NeoForgeCreateWorldService implements CreateWorldService {
@@ -93,6 +103,81 @@ public final class NeoForgeCreateWorldService implements CreateWorldService {
         return ModList.get().getModContainerById("create")
                 .map(c -> c.getModInfo().getVersion().toString())
                 .orElse("unknown");
+    }
+
+    private static final List<String> VAULT_COLORS = List.of(
+            "white", "orange", "magenta", "light_blue", "yellow", "lime", "pink", "gray",
+            "light_gray", "cyan", "purple", "blue", "brown", "green", "red", "black"
+    );
+
+    @Override
+    public Optional<VaultAccess> getVault(WorldAccess world, BlockPos pos) {
+        if (!(world instanceof CreateSharedTypeConverters.LevelWorldBridge bridge)) {
+            return Optional.empty();
+        }
+        Level level = bridge.level();
+        var mcPos = CreateSharedTypeConverters.toMcPos(pos);
+        ResourceId blockId = CreateSharedTypeConverters.fromMcId(
+                BuiltInRegistries.BLOCK.getKey(level.getBlockState(mcPos).getBlock())
+        );
+        if (!isItemVault(blockId)) {
+            return Optional.empty();
+        }
+        IItemHandler handler = level.getCapability(Capabilities.ItemHandler.BLOCK, mcPos, null);
+        if (handler == null) {
+            return Optional.empty();
+        }
+        String color = extractVaultColor(blockId);
+        return Optional.of(new VaultAccess() {
+            @Override
+            public int getSlotCount() {
+                return handler.getSlots();
+            }
+
+            @Override
+            public ItemStackData getStack(int slot) {
+                return CreateSharedTypeConverters.fromMcItemStack(handler.getStackInSlot(slot));
+            }
+
+            @Override
+            public ItemStackData extractItem(int slot, int maxAmount, boolean simulate) {
+                return CreateSharedTypeConverters.fromMcItemStack(handler.extractItem(slot, maxAmount, simulate));
+            }
+
+            @Override
+            public ItemStackData insertItem(ItemStackData stack, boolean simulate) {
+                ItemStack remainder = ItemHandlerHelper.insertItemStacked(
+                        handler,
+                        CreateSharedTypeConverters.toMcItemStack(stack),
+                        simulate
+                );
+                return CreateSharedTypeConverters.fromMcItemStack(remainder);
+            }
+
+            @Override
+            public Optional<String> getVaultColor() {
+                return Optional.ofNullable(color);
+            }
+        });
+    }
+
+    private static String extractVaultColor(ResourceId blockId) {
+        String ns = blockId.namespace();
+        if (!ns.contains("vibrant_vaults") && !ns.contains("vibrantvaults")) {
+            return null;
+        }
+        String[] parts = blockId.path().split("_");
+        if (parts.length == 0) {
+            return null;
+        }
+        String candidate = parts[0].toLowerCase(Locale.ROOT);
+        if (candidate.equals("light") && parts.length > 1) {
+            String second = parts[1].toLowerCase(Locale.ROOT);
+            if (second.equals("blue") || second.equals("gray")) {
+                candidate = "light_" + second;
+            }
+        }
+        return VAULT_COLORS.contains(candidate) ? candidate : null;
     }
 
     private static Optional<KineticBlockEntity> getKineticBE(WorldAccess world, BlockPos pos) {
