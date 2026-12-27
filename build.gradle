@@ -89,9 +89,9 @@ dependencies {
     implementation "com.reveltechnologies.revel_lib:common-api:${revel_lib_version}"
     additionalRuntimeClasspath "com.reveltechnologies.revel_lib:common-api:${revel_lib_version}"
 
-    implementation "net.yigitguven.create_shared:create-shared-api:${commonApiVersion}"
-    jarJar("net.yigitguven.create_shared:create-shared-api:${commonApiVersion}")
-    additionalRuntimeClasspath "net.yigitguven.create_shared:create-shared-api:${commonApiVersion}"
+    implementation "net.yigitguven.create_shared:common-api:${commonApiVersion}"
+    jarJar("net.yigitguven.create_shared:common-api:${commonApiVersion}")
+    additionalRuntimeClasspath "net.yigitguven.create_shared:common-api:${commonApiVersion}"
 
     // Create mod & dependencies (Minecraft 1.21.1)
     implementation("com.simibubi.create:create-${minecraft_version}:${create_version}:slim") { transitive = false }
