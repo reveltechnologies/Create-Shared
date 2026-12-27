@@ -59,6 +59,8 @@
 
 ## Links
 
+- **Modrinth:** [modrinth.com/mod/create-shared](https://modrinth.com/mod/create-shared)
+- **CurseForge:** [curseforge.com/minecraft/mc-mods/create-shared](https://www.curseforge.com/minecraft/mc-mods/create-shared)
 - **Mod Template:** [reveltechnologies/create-shared-mod-template](https://github.com/reveltechnologies/create-shared-mod-template)
 - **Packages:** [GitHub Packages](https://github.com/reveltechnologies/Create-Shared/packages)
 - **Source:** [GitHub Repository](https://github.com/reveltechnologies/Create-Shared)

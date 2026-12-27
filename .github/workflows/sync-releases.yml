@@ -108,6 +108,8 @@ jobs:
                   "- **Wiki (Docs):** https://github.com/reveltechnologies/Create-Shared/wiki\n"
                   "- **Source:** https://github.com/reveltechnologies/Create-Shared\n"
                   "- **Issues:** https://github.com/reveltechnologies/Create-Shared/issues\n"
+                  "- **Modrinth:** https://modrinth.com/mod/create-shared\n"
+                  "- **CurseForge:** https://www.curseforge.com/minecraft/mc-mods/create-shared\n"
                   "- **Revel Lib:** https://github.com/reveltechnologies/Revel-Lib"
               )
               release_notes = "\n\n".join(notes_parts)

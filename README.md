@@ -7,6 +7,8 @@
 </p>
 
 <p align="center">
+  <a href="https://modrinth.com/mod/create-shared"><img src="https://img.shields.io/modrinth/dt/create-shared?label=Modrinth&color=4E95CE&labelColor=25282E&logo=modrinth&logoColor=4E95CE" alt="Modrinth Downloads" /></a>
+  <a href="https://www.curseforge.com/minecraft/mc-mods/create-shared"><img src="https://img.shields.io/curseforge/dt/1747338?label=CurseForge&color=E8B949&labelColor=25282E&logo=curseforge&logoColor=E8B949" alt="CurseForge Downloads" /></a>
   <a href="https://github.com/reveltechnologies/Create-Shared/wiki"><img src="https://img.shields.io/badge/Docs-Wiki-4E95CE?labelColor=25282E" alt="Documentation Wiki" /></a>
   <a href="https://github.com/reveltechnologies/Create-Shared/issues"><img src="https://img.shields.io/github/issues/reveltechnologies/Create-Shared?label=Issues&color=E8B949&labelColor=25282E" alt="GitHub Issues" /></a>
   <a href="https://discord.gg/WE4vFTRwcV"><img src="https://img.shields.io/discord/1496883883243733156?label=Discord&color=4E95CE&labelColor=25282E&logo=discord&logoColor=4E95CE" alt="Discord" /></a>
@@ -21,7 +23,7 @@
 
 Create Shared is a **library mod** and does not add standalone gameplay items or blocks on its own. If a mod you use requires Create Shared:
 
-1. Download the release of **Create Shared** that matches your **Minecraft version** and **mod loader** (Forge, NeoForge, or Fabric).
+1. Download the release of **Create Shared** that matches your **Minecraft version** and **mod loader** (Forge, NeoForge, or Fabric) from [Modrinth](https://modrinth.com/mod/create-shared) or [CurseForge](https://www.curseforge.com/minecraft/mc-mods/create-shared).
 2. Make sure matching versions of **Create** and **[Revel Lib](https://github.com/reveltechnologies/Revel-Lib)** are installed as well.
 3. Drop the `.jar` files into your `mods/` folder alongside the addon that depends on them.
 
@@ -38,6 +40,8 @@ Browse the [Create Shared Wiki](https://github.com/reveltechnologies/Create-Shar
 
 ## Links
 
+- **Modrinth:** [modrinth.com/mod/create-shared](https://modrinth.com/mod/create-shared)
+- **CurseForge:** [curseforge.com/minecraft/mc-mods/create-shared](https://www.curseforge.com/minecraft/mc-mods/create-shared)
 - **Mod Template:** [reveltechnologies/create-shared-mod-template](https://github.com/reveltechnologies/create-shared-mod-template)
 - **Packages:** [GitHub Packages](https://github.com/reveltechnologies/Create-Shared/packages)
 - **Wiki (Docs):** [GitHub Wiki](https://github.com/reveltechnologies/Create-Shared/wiki)
