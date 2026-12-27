@@ -6,6 +6,8 @@ import com.reveltechnologies.revel_lib.api.world.WorldAccess;
 import net.yigitguven.create_shared.api.fan.AirCurrentInfo;
 import net.yigitguven.create_shared.api.kinetic.KineticNetworkInfo;
 import net.yigitguven.create_shared.api.processing.HeatLevel;
+import net.yigitguven.create_shared.api.storage.VaultAccess;
+import com.reveltechnologies.revel_lib.api.ResourceId;
 
 import java.util.Optional;
 import java.util.ServiceLoader;
@@ -56,5 +58,22 @@ public interface CreateWorldService {
 
     default String getCreateVersion() {
         return "unknown";
+    }
+
+    default boolean isItemVault(ResourceId blockId) {
+        if (blockId == null) {
+            return false;
+        }
+        String ns = blockId.namespace();
+        String path = blockId.path();
+        boolean validNamespace = ns.equals(CreateIds.MOD_ID)
+                || ns.contains("vibrant_vaults")
+                || ns.contains("vibrantvaults");
+        boolean validPath = path.contains("vault") || path.contains("shipping_container");
+        return validNamespace && validPath;
+    }
+
+    default Optional<VaultAccess> getVault(WorldAccess world, BlockPos pos) {
+        return Optional.empty();
     }
 }

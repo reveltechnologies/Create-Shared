@@ -61,6 +61,7 @@ public final class CreateIds {
     public static final ResourceId MECHANICAL_PUMP = id("mechanical_pump");
     public static final ResourceId SPOUT = id("spout");
     public static final ResourceId ITEM_DRAIN = id("item_drain");
+    public static final ResourceId ITEM_VAULT = id("item_vault");
 
     // Logistics & display
     public static final ResourceId DISPLAY_LINK = id("display_link");
