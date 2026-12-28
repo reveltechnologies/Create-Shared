@@ -130,22 +130,22 @@ public final class NeoForgeCreateWorldService implements CreateWorldService {
 
             @Override
             public ItemStackData getStack(int slot) {
-                return CreateSharedTypeConverters.fromMcItemStack(handler.getStackInSlot(slot));
+                return CreateSharedTypeConverters.fromMcItemStack(handler.getStackInSlot(slot), level.registryAccess());
             }
 
             @Override
             public ItemStackData extractItem(int slot, int maxAmount, boolean simulate) {
-                return CreateSharedTypeConverters.fromMcItemStack(handler.extractItem(slot, maxAmount, simulate));
+                return CreateSharedTypeConverters.fromMcItemStack(handler.extractItem(slot, maxAmount, simulate), level.registryAccess());
             }
 
             @Override
             public ItemStackData insertItem(ItemStackData stack, boolean simulate) {
                 ItemStack remainder = ItemHandlerHelper.insertItemStacked(
                         handler,
-                        CreateSharedTypeConverters.toMcItemStack(stack),
+                        CreateSharedTypeConverters.toMcItemStack(stack, level.registryAccess()),
                         simulate
                 );
-                return CreateSharedTypeConverters.fromMcItemStack(remainder);
+                return CreateSharedTypeConverters.fromMcItemStack(remainder, level.registryAccess());
             }
 
             @Override
