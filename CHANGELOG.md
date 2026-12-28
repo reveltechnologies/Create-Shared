@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.0.4] - 2026-12-28
+### Fixed
+- **Full ItemStack Component Preservation**: Fixed `CreateSharedTypeConverters.fromMcItemStack` / `toMcItemStack` and `NeoForgeCreateWorldService`'s `VaultAccess` implementation stripping all item data on Minecraft 1.21.1. Now preserves full lossless `DataComponentPatch` round-trips (enchantments, stored enchantments, durability, custom names, potions, shulker contents, modded components, and `CUSTOM_DATA`) using canonical `__revel_components_snbt` serialization and active world `RegistryAccess`.
+
+### Changed
+- Bumped `common-api` to `1.0.0.4` and NeoForge `1.21.1` build to `1.0.0.4.1`.
+
 ## [1.0.0.3] - 2026-12-28
 ### Added
 - **Create UI Helpers** (`net.yigitguven.create_shared.api.ui.CreateGui`): Added reusable Create Stock Keeper texture constants (`STOCK_KEEPER_TEXTURE`, `PLAYER_INVENTORY_TEXTURE`, `LOCKED_ACTION_BAR`), bitmap count-font & opt-in behavior presets (`applyStockKeeperCountFont`, `applyStockKeeperBehavior`), localized tooltips (`jeiSyncTooltip`, `lockButtonTooltip`), and widget helpers (`addArrowFreePlayerInventory`, `addJeiSyncButton`, `addLockButton`, `addStockKeeperSlotBg`, `addScrollbarThumb`).
