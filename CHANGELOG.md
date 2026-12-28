@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.0.0.3] - 2026-12-28
+### Added
+- **Create UI Helpers** (`net.yigitguven.create_shared.api.ui.CreateGui`): Added reusable Create Stock Keeper texture constants (`STOCK_KEEPER_TEXTURE`, `PLAYER_INVENTORY_TEXTURE`, `LOCKED_ACTION_BAR`), bitmap count-font & opt-in behavior presets (`applyStockKeeperCountFont`, `applyStockKeeperBehavior`), localized tooltips (`jeiSyncTooltip`, `lockButtonTooltip`), and widget helpers (`addArrowFreePlayerInventory`, `addJeiSyncButton`, `addLockButton`, `addStockKeeperSlotBg`, `addScrollbarThumb`).
+
+### Changed
+- Bumped `common-api` to `1.0.0.3` and NeoForge `1.21.1` build to `1.0.0.3.1`.
+- Updated Revel Lib dependency to `1.0.1.2`.
+
 ## [1.0.0.2] - 2026-12-27
 ### Changed
 - Bumped `common-api` to `1.0.0.2` and NeoForge `1.21.1` build to `1.0.0.2.1`.
