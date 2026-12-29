@@ -190,7 +190,10 @@ public final class CreateSharedTypeConverters {
             sb.append(']');
             return sb.toString();
         }
-        return tag.getAsString();
+        if (tag instanceof StringTag st) {
+            return StringTag.quoteAndEscape(st.getAsString());
+        }
+        return tag.toString();
     }
 
     private static boolean valuesEqual(Object a, Object b) {

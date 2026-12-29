@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.0.5.2] - 2026-12-29
+### Fixed
+- **SNBT StringTag Quoting**: Fixed `CreateSharedTypeConverters.toCanonicalSnbt` calling `tag.getAsString()` on `StringTag` (producing unquoted invalid SNBT that caused `TagParser.parseTag` to fail and drop `DataComponentPatch` data such as potions, custom names, trims, and other string-valued components). Now quotes and escapes `StringTag` via `StringTag.quoteAndEscape` and falls back to `tag.toString()`.
+
+### Changed
+- Bumped NeoForge `1.21.1` build to `1.0.0.5.2`.
+
 ## [1.0.0.5.1] - 2026-12-29
 ### Added
 - **Zero-Conversion Native Vault Handler**: Implemented `VaultAccess.getNativeHandler()` in `NeoForgeCreateWorldService.getVault` returning the backing `IItemHandler` directly so containers avoid lossy `ItemStackData` round-trips.
