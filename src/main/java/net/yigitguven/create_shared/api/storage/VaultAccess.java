@@ -47,4 +47,13 @@ public interface VaultAccess {
     default Optional<String> getVaultColor() {
         return Optional.empty();
     }
+
+    /**
+     * Optional escape hatch returning the platform-native inventory handler
+     * (e.g. NeoForge {@code IItemHandler}) so containers can interact with
+     * backing storage without lossy item conversions.
+     */
+    default Object getNativeHandler() {
+        return null;
+    }
 }

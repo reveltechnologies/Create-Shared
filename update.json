@@ -1,13 +1,14 @@
 {
   "homepage": "https://github.com/reveltechnologies/Create-Shared",
-  "version": "1.0.0.4",
+  "version": "1.0.0.5",
   "promos": {
-    "common-api-latest": "1.0.0.4",
-    "common-api-recommended": "1.0.0.4",
-    "1.21.1-latest": "1.0.0.4",
-    "1.21.1-recommended": "1.0.0.4"
+    "common-api-latest": "1.0.0.5",
+    "common-api-recommended": "1.0.0.5",
+    "1.21.1-latest": "1.0.0.5",
+    "1.21.1-recommended": "1.0.0.5"
   },
   "1.21.1": {
+    "1.0.0.5": "Added VaultAccess.getNativeHandler() for zero-conversion native IItemHandler vault access.",
     "1.0.0.4": "Fixed ItemStack data component loss in CreateSharedTypeConverters and VaultAccess with full DataComponentPatch round-trip preservation.",
     "1.0.0.3": "Added CreateGui UI helpers (Stock Keeper textures, bitmap count font, sync/lock buttons, tooltips) on Revel Lib 1.0.1.2.",
     "1.0.0.0": "Initial rebuild of Create Shared as a pure cross-loader, cross-version Create addon library powered by Revel Lib."
