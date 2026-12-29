@@ -53,6 +53,7 @@ Package: `net.yigitguven.create_shared.api.storage.VaultAccess`
 | `getTotalItemCount()` | `long` | Total item count across all slots. |
 | `getEstimatedCapacity()` | `long` | Estimated maximum capacity (`getSlotCount() * 64L`). |
 | `getVaultColor()` | `Optional<String>` | Returns the dye color name for Create: Vibrant Vaults (empty for standard vaults). |
+| `getNativeHandler()` | `Object` | Optional escape hatch returning the platform-native inventory handler (e.g. NeoForge `IItemHandler`) so containers can avoid lossy `ItemStackData` round-trips. |
 
 ---
 
