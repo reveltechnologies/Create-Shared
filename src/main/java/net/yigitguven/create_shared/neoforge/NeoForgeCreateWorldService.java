@@ -152,6 +152,11 @@ public final class NeoForgeCreateWorldService implements CreateWorldService {
             public Optional<String> getVaultColor() {
                 return Optional.ofNullable(color);
             }
+
+            @Override
+            public Object getNativeHandler() {
+                return handler;
+            }
         });
     }
 

@@ -579,6 +579,7 @@ public final class CreateSharedTypeConverters {
                 case FEET -> net.minecraft.world.entity.EquipmentSlot.FEET;
                 case MAINHAND -> net.minecraft.world.entity.EquipmentSlot.MAINHAND;
                 case OFFHAND -> net.minecraft.world.entity.EquipmentSlot.OFFHAND;
+                case BODY -> net.minecraft.world.entity.EquipmentSlot.BODY;
             };
             return fromMcItemStack(player.getItemBySlot(mcSlot));
         }
